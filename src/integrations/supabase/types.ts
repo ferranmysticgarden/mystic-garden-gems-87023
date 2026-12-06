@@ -21,6 +21,7 @@ export type Database = {
           unlocked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           id?: string
@@ -44,6 +45,7 @@ export type Database = {
           id: string
           platform: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -77,13 +79,14 @@ export type Database = {
           max_streak: number | null
           no_ads_until: string | null
           shuffle_count: number
-          stars_earned: Json
+          stars_earned: NonNullable<Json>
           streak_claimed_today: boolean | null
           undo_count: number
           unlimited_lives_until: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_levels?: number[]
           created_at?: string
@@ -98,7 +101,7 @@ export type Database = {
           max_streak?: number | null
           no_ads_until?: string | null
           shuffle_count?: number
-          stars_earned?: Json
+          stars_earned?: NonNullable<Json>
           streak_claimed_today?: boolean | null
           undo_count?: number
           unlimited_lives_until?: string | null
@@ -119,7 +122,7 @@ export type Database = {
           max_streak?: number | null
           no_ads_until?: string | null
           shuffle_count?: number
-          stars_earned?: Json
+          stars_earned?: NonNullable<Json>
           streak_claimed_today?: boolean | null
           undo_count?: number
           unlimited_lives_until?: string | null
@@ -148,6 +151,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_amount?: number
@@ -180,6 +184,7 @@ export type Database = {
           stripe_session_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           processed_at?: string
@@ -217,6 +222,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -267,6 +273,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -289,6 +296,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -317,6 +325,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -362,6 +371,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           claimed_tiers?: number[]
           created_at?: string
@@ -396,6 +406,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -419,6 +430,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -443,6 +455,7 @@ export type Database = {
           unlocked_method: Database["public"]["Enums"]["theme_unlock_method"]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           guest_session_id?: string | null
           id?: string
