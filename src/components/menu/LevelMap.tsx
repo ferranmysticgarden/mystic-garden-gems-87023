@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Lock, Play, Star } from "lucide-react";
+import { Check, Lock, Play, Star } from "lucide-react";
 import { LEVELS } from "@/data/levels";
 import { useLanguage } from "@/hooks/useLanguage";
 import { WorldBanner } from "@/components/menu/WorldBanner";
@@ -289,6 +289,15 @@ export const LevelMap = ({
                   </span>
                 )}
               </button>
+              {isCompleted && (
+                <span
+                  role="img"
+                  aria-label={`Nivel ${n.id} completado`}
+                  className="absolute bottom-1 right-0 z-20 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white pointer-events-none"
+                >
+                  <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+                </span>
+              )}
             </div>
           );
         })}
