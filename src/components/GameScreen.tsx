@@ -37,7 +37,7 @@ import { Hammer, RefreshCcw, RotateCcw, Gem, Gift } from 'lucide-react';
 import { ChangeIconModal } from './game/ChangeIconModal';
 import type { TileType as ChangeTileType } from '@/constants/tileTypes';
 import { toast } from 'sonner';
-import { isRewardedAdAvailable, showRewardedAd } from '@/lib/rewardedAds';
+import { isRewardedAdAvailable, showRewardedAd, getAdDailyLeft, recordAdDaily } from '@/lib/rewardedAds';
 import { gemPriceForRescue, incrementRescueCount, resetRescueCount, getRescueCount } from '@/utils/rescuePriceScale';
 import { consumeWinStreakPowerup } from '@/utils/winStreakPowerup';
 import { isRetryOfLevel, markLevelEntered } from '@/utils/retryTracker';
@@ -64,6 +64,8 @@ interface GameScreenProps {
   onUseUndo?: () => void;
   consecutiveLossesOnLevel?: number;
   onPaidRescue?: () => void;
+  /** Entrega de gemas ganadas con un vídeo (mismo addGems que el resto de premios). */
+  onAdBonusGems?: (amount: number) => void;
 }
 
 export const GameScreen = ({ 
@@ -86,6 +88,7 @@ export const GameScreen = ({
   onUseUndo,
   consecutiveLossesOnLevel = 0,
   onPaidRescue,
+  onAdBonusGems,
 }: GameScreenProps) => {
   // BUG 2 fix — helper único: activa flag y resetea contador de derrotas del nivel
   const markPaidRescue = () => {
@@ -518,6 +521,53 @@ export const GameScreen = ({
     hasPlayedEndSound.current = false;
     backgroundMusic.setScreen('game');
     toast.success('¡+5 movimientos! 🎯');
+  };
+
+  // 🎬 Vídeo opcional tras ganar un nivel normal: otras N gemas (premio base, sin multiplicador de evento).
+  // Una sola entrega por victoria, máximo 5 al día.
+  const baseWinGems = level.bonus ? 0 : (level.reward?.gems ?? 0);
+  const [doubleAdLoading, setDoubleAdLoading] = useState(false);
+  const [doubledGems, setDoubledGems] = useState<number | null>(null);
+  const winIdRef = useRef<string | null>(null);
+  const doubleBusyRef = useRef(false);
+  const doubleGrantedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (won) {
+      winIdRef.current = `${level.id}-${Date.now()}`;
+    } else {
+      winIdRef.current = null;
+      setDoubledGems(null);
+    }
+  }, [won, level.id]);
+  const canOfferDoubleAd =
+    adAvailable && !!onAdBonusGems && baseWinGems > 0 && doubledGems === null && getAdDailyLeft('level_win_double') > 0;
+  const handleWatchAdDouble = async () => {
+    const winId = winIdRef.current;
+    const gemsToAdd = baseWinGems;
+    if (!winId || !onAdBonusGems || gemsToAdd <= 0) return;
+    if (doubleBusyRef.current || doubleGrantedRef.current.has(winId)) return;
+    if (getAdDailyLeft('level_win_double') <= 0) return;
+    doubleBusyRef.current = true;
+    setDoubleAdLoading(true);
+    const attemptId = `${winId}-${Math.random().toString(36).slice(2, 8)}`;
+    let result: Awaited<ReturnType<typeof showRewardedAd>> = 'unavailable';
+    try {
+      result = await showRewardedAd('level_win_double');
+    } finally {
+      doubleBusyRef.current = false;
+      setDoubleAdLoading(false);
+    }
+    if (result !== 'rewarded') {
+      if (result === 'unavailable') toast.info('Vídeo no disponible ahora. Inténtalo más tarde.');
+      return;
+    }
+    if (doubleGrantedRef.current.has(winId)) return;
+    doubleGrantedRef.current.add(winId);
+    recordAdDaily('level_win_double');
+    onAdBonusGems(gemsToAdd);
+    trackEvent('ad_reward_granted', { placement: 'level_win_double', gems: gemsToAdd, level: level.id, attempt_id: attemptId });
+    setDoubledGems(gemsToAdd);
+    toast.success(`¡Gemas duplicadas! +${gemsToAdd} 💎`);
   };
 
   // FIX vidas — finalizador único de derrota. Idempotente. Llama onLose (que en Index gasta 1 vida).
@@ -1167,6 +1217,12 @@ export const GameScreen = ({
             score={score}
             onContinue={() => onWin(1, level.reward, { score, moves_used: Math.max(0, (initialMoves ?? level.moves) - moves) })}
             onExit={() => onWin(1, level.reward, { score, moves_used: Math.max(0, (initialMoves ?? level.moves) - moves) })}
+            doubleAd={canOfferDoubleAd || doubledGems !== null ? {
+              gems: doubledGems ?? baseWinGems,
+              loading: doubleAdLoading,
+              done: doubledGems !== null,
+              onWatch: handleWatchAdDouble,
+            } : undefined}
           />
         )}
 

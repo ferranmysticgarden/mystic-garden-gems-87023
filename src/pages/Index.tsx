@@ -1075,6 +1075,7 @@ const Index = () => {
         onUseHammer={useHammer}
         onUseChange={useChange}
         onUseUndo={useUndo}
+        onAdBonusGems={addGems}
       />
     );
   }

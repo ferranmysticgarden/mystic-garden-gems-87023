@@ -10,6 +10,8 @@ interface LevelCompleteCelebrationProps {
   score: number;
   onContinue: () => void;
   onExit?: () => void;
+  /** Vídeo opcional para duplicar las gemas del nivel. Sin esta prop no se muestra nada. */
+  doubleAd?: { gems: number; loading: boolean; done: boolean; onWatch: () => void };
 }
 
 const FAIRY_SRC = '/celebration/fairy_trophy.png';
@@ -22,6 +24,7 @@ export const LevelCompleteCelebration = ({
   score,
   onContinue,
   onExit,
+  doubleAd,
 }: LevelCompleteCelebrationProps) => {
   const { t, language } = useLanguage();
   const [gemCount, setGemCount] = useState(0);
@@ -103,6 +106,7 @@ export const LevelCompleteCelebration = ({
             type="button"
             aria-label="Cerrar"
             onClick={onExit}
+            disabled={!!doubleAd?.loading}
             className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 border border-white/20 flex items-center justify-center text-white active:scale-95 transition"
           >
             <X className="w-5 h-5" />
@@ -183,9 +187,26 @@ export const LevelCompleteCelebration = ({
           </div>
         )}
 
+        {/* Vídeo opcional: duplica las gemas del nivel */}
+        {doubleAd && !doubleAd.done && (
+          <Button
+            onClick={doubleAd.onWatch}
+            disabled={doubleAd.loading}
+            className="relative z-10 w-full py-5 mb-3 text-base font-bold gradient-gold shadow-gold active:scale-95 transition-transform"
+          >
+            {doubleAd.loading ? 'Cargando vídeo...' : `▶️ Ver vídeo: duplica tus gemas (+${doubleAd.gems} 💎)`}
+          </Button>
+        )}
+        {doubleAd?.done && (
+          <p className="relative z-10 text-center mb-3 text-sm font-bold text-yellow-300">
+            ✅ ¡Gemas duplicadas! +{doubleAd.gems} 💎
+          </p>
+        )}
+
         {/* CTA */}
         <Button
           onClick={onContinue}
+          disabled={!!doubleAd?.loading}
           className="relative z-10 w-full py-6 text-lg font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 border-2 border-emerald-300 shadow-lg shadow-emerald-500/40 active:scale-95 transition-transform"
         >
           {cta}

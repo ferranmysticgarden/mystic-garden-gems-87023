@@ -24,7 +24,7 @@ const TEST_MODE_KEY = 'mg_ads_test_mode';
 const LOAD_TIMEOUT_MS = 12000;
 const SHOW_GUARD_MS = 180000;
 
-export type AdPlacement = 'level_failed' | 'no_lives' | 'menu_gems';
+export type AdPlacement = 'level_failed' | 'no_lives' | 'menu_gems' | 'level_win_double';
 export type AdResult = 'rewarded' | 'dismissed' | 'unavailable';
 
 export const isAdsTestMode = (): boolean => {
@@ -214,3 +214,18 @@ export const recordAdLife = () => {
   try { localStorage.setItem(lifeKey(), String(getAdLivesUsedToday() + 1)); } catch {}
 };
 export const canWatchAdForLife = () => getAdLivesUsedToday() < MAX_AD_LIVES_PER_DAY;
+
+// ── Límites diarios de los demás vídeos (mismo método que el de vidas: contador local por fecha) ──
+export const AD_DAILY_LIMITS = {
+  level_win_double: 5,
+} as const;
+export type DailyAdPlacement = keyof typeof AD_DAILY_LIMITS;
+const dailyKey = (p: DailyAdPlacement) => `ad_${p}_${new Date().toISOString().slice(0, 10)}`;
+export const getAdDailyUsed = (p: DailyAdPlacement): number => {
+  try { return parseInt(localStorage.getItem(dailyKey(p)) || '0', 10) || 0; } catch { return 0; }
+};
+export const recordAdDaily = (p: DailyAdPlacement) => {
+  try { localStorage.setItem(dailyKey(p), String(getAdDailyUsed(p) + 1)); } catch {}
+};
+export const getAdDailyLeft = (p: DailyAdPlacement): number =>
+  Math.max(0, AD_DAILY_LIMITS[p] - getAdDailyUsed(p));
