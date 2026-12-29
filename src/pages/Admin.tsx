@@ -6,8 +6,8 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { getLightModeReason, setLightMode, useLightMode } from '@/lib/lightMode';
-import { clearPerfDiag, getPerfDiagSummary, isPerfDiagEnabled, setPerfDiagEnabled, usePerfDiagVersion } from '@/lib/perfDiagnostics';
+import { getLightModeReason, setLightMode, useLightMode, useLightModeReason } from '@/lib/lightMode';
+import { clearPerfDiag, getPerfDiagSummary, isPerfDiagAuto, isPerfDiagEnabled, isPerfDiagManual, setPerfDiagEnabled, syncPerfDiagnostics, usePerfDiagVersion } from '@/lib/perfDiagnostics';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
@@ -40,6 +40,7 @@ const AdsTestModeToggle = () => {
               const next = !on;
               setAdsTestMode(next);
               setOn(isAdsTestMode());
+              syncPerfDiagnostics();
             }}
           >
             {on ? 'Desactivar' : 'Activar'}
@@ -67,7 +68,7 @@ const LIGHT_REASON_TEXT: Record<string, string> = {
 };
 const LightModeToggle = () => {
   const on = useLightMode();
-  const reason = getLightModeReason();
+  const reason = useLightModeReason();
   const forced = reason === 'manual' || reason === 'manual+auto';
   return (
     <div className="px-4 pt-3">
@@ -101,6 +102,8 @@ const PerfDiagPanel = () => {
   const [, setTick] = useState(0);
   const [copied, setCopied] = useState(false);
   const on = isPerfDiagEnabled();
+  const manual = isPerfDiagManual();
+  const auto = isPerfDiagAuto();
   const text = getPerfDiagSummary([
     `Modo ligero: ${light ? 'SÍ' : 'NO'} (${getLightModeReason()}) · Anuncios de prueba: ${isAdsTestMode() ? 'SÍ' : 'NO'}`,
   ]);
@@ -134,14 +137,18 @@ const PerfDiagPanel = () => {
               data-testid="perf-diag-status"
               className={`text-sm font-bold ${on ? 'text-emerald-500' : 'text-muted-foreground'}`}
             >
-              {on ? '🟢 ACTIVO' : '⚪ DESACTIVADO'}
+              {!on
+                ? '⚪ DESACTIVADO'
+                : auto
+                  ? `🟢 ACTIVO · AUTOMÁTICO (anuncios de prueba activos)${manual ? ' + manual' : ''}`
+                  : '🟢 ACTIVO · manual'}
             </p>
             <p className="text-muted-foreground text-xs">
-              Guarda en este móvil los últimos 100 eventos (pausas, errores, anuncios). No envía nada a ningún sitio.
+              Se enciende solo en el móvil con "Anuncios de prueba" activado. Guarda en este móvil los últimos 100 eventos (pausas, errores, anuncios). No envía nada a ningún sitio.
             </p>
           </div>
-          <Button size="sm" variant={on ? 'default' : 'outline'} onClick={() => setPerfDiagEnabled(!on)}>
-            {on ? 'Desactivar' : 'Activar'}
+          <Button size="sm" variant={manual ? 'default' : 'outline'} onClick={() => setPerfDiagEnabled(!manual)}>
+            {manual ? 'Quitar manual' : auto ? 'Fijar manual' : 'Activar'}
           </Button>
         </div>
         <div className="flex flex-wrap gap-2 mt-3">

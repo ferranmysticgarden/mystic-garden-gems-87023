@@ -212,11 +212,33 @@ const stop = () => {
   saveNow();
 };
 
-export const isPerfDiagEnabled = (): boolean => {
+/** Activado a mano en el panel de Admin. */
+export const isPerfDiagManual = (): boolean => {
   try { return localStorage.getItem(ON_KEY) === '1'; } catch { return false; }
 };
 
-/** Se llama una vez al arrancar la app. Si el interruptor está apagado, no hace nada. */
+/**
+ * Activado solo: el móvil tiene "Anuncios de prueba en este móvil" encendido.
+ * Se lee la clave directamente (misma que rewardedAds.ts) para no crear una
+ * importación circular. Los jugadores normales nunca la tienen.
+ */
+export const isPerfDiagAuto = (): boolean => {
+  try { return localStorage.getItem('mg_ads_test_mode') === '1'; } catch { return false; }
+};
+
+export const isPerfDiagEnabled = (): boolean => isPerfDiagManual() || isPerfDiagAuto();
+
+/** Arranca o para el registro según el estado actual (tras cambiar el modo prueba). */
+export const syncPerfDiagnostics = () => {
+  if (isPerfDiagEnabled()) {
+    if (!active) { start(); push('info', 'diagnóstico activado'); }
+  } else {
+    stop();
+  }
+  notify();
+};
+
+/** Se llama una vez al arrancar la app. Sin modo prueba de anuncios ni interruptor manual, no hace nada. */
 export const initPerfDiagnostics = () => {
   if (!isPerfDiagEnabled()) return;
   start();
@@ -229,8 +251,7 @@ export const setPerfDiagEnabled = (enabled: boolean) => {
     if (enabled) localStorage.setItem(ON_KEY, '1');
     else localStorage.removeItem(ON_KEY);
   } catch {}
-  if (enabled) { start(); push('info', 'diagnóstico activado'); } else { stop(); }
-  notify();
+  syncPerfDiagnostics();
 };
 
 /** Copia local de los eventos de anuncios (ad_requested, ad_loaded, ad_shown...). */

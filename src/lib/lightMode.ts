@@ -81,3 +81,7 @@ const subscribe = (l: () => void) => {
 };
 
 export const useLightMode = (): boolean => useSyncExternalStore(subscribe, isLightMode, () => false);
+
+/** Motivo actual (para el panel de Admin): se actualiza también al forzar con el automático ya activo. */
+export const useLightModeReason = (): LightModeReason =>
+  useSyncExternalStore(subscribe, getLightModeReason, () => 'off' as LightModeReason);
