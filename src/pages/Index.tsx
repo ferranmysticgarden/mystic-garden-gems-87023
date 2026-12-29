@@ -84,7 +84,7 @@ import { ReferralModal } from "@/components/game/ReferralModal";
 import { useReferral } from "@/hooks/useReferral";
 import { capturePendingReferralFromUrl } from "@/utils/referralDeepLink";
 import { toast } from "sonner";
-import { ADMOB_DISABLED_FOR_TEST, isRewardedAdAvailable, showRewardedAd, canWatchAdForLife, recordAdLife, getAdLivesUsedToday, MAX_AD_LIVES_PER_DAY } from "@/lib/rewardedAds";
+import { isRewardedAdAvailable, showRewardedAd, canWatchAdForLife, recordAdLife, getAdLivesUsedToday, MAX_AD_LIVES_PER_DAY } from "@/lib/rewardedAds";
 import { Play, Grid3x3, ShoppingBag, User, Crown, Flame, DoorOpen, Gift, Target, Palette, HelpCircle, Settings as SettingsIcon } from "lucide-react";
 import { LevelMap } from "@/components/menu/LevelMap";
 import { SideIconsColumn } from "@/components/menu/SideIconsColumn";
@@ -1287,7 +1287,7 @@ const Index = () => {
       />
 
       {/* Corner rewarded ad button */}
-      {!ADMOB_DISABLED_FOR_TEST && !isNewUser && (
+      {!isNewUser && (
         <WatchAdCornerButton onClick={() => setShowAdModal(true)} />
       )}
 

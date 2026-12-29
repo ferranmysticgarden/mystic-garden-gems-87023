@@ -14,8 +14,8 @@ import { Capacitor } from '@capacitor/core';
 import { trackEvent } from '@/lib/trackEvent';
 
 export const ADMOB_APP_ID = 'ca-app-pub-7198650429290924~9625844937';
-// AAB 2105-A: apagar anuncios sin retirar el plugin ni su código.
-export const ADMOB_DISABLED_FOR_TEST = true;
+// Interruptor general. true = anuncios apagados (como en el AAB 2105), sin retirar el plugin ni su código.
+export const ADMOB_DISABLED_FOR_TEST = false;
 const REAL_REWARDED_UNIT = 'ca-app-pub-7198650429290924/4935553828';
 // Bloque de prueba oficial de Google para Rewarded (Android).
 const GOOGLE_TEST_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
