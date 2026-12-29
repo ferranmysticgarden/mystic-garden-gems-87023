@@ -16,7 +16,8 @@ import { UltimateRescueOffer } from './game/UltimateRescueOffer';
 import { LevelCompleteCelebration } from './effects/LevelCompleteCelebration';
 import { Level1Tutorial } from './game/Level1Tutorial';
 import { PowerupIntroModal } from './game/PowerupIntroModal';
-import { shouldShowIntro, markIntroShown, shouldConfirmSpend, incrementConfirmCount, type PowerupType } from '@/utils/powerupTutorial';
+import { shouldShowIntro, markIntroShown, shouldConfirmSpend, incrementConfirmCount, POWERUP_COST, POWERUP_EMOJI, type PowerupType } from '@/utils/powerupTutorial';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ComboTipIntroModal } from './game/ComboTipIntroModal';
 import { ComboTipDefeatBanner } from './game/ComboTipDefeatBanner';
 import { FirstBigComboBanner } from './game/FirstBigComboBanner';
@@ -43,6 +44,8 @@ import { consumeWinStreakPowerup } from '@/utils/winStreakPowerup';
 import { isRetryOfLevel, markLevelEntered } from '@/utils/retryTracker';
 import { incrementMission } from '@/utils/missionTracker';
 
+const POWERUP_AD_NAME: Record<PowerupType, string> = { hammer: 'martillo', change: 'cambio', undo: 'deshacer' };
+
 interface GameScreenProps {
   level: Level;
   onWin: (stars: number, reward: { gems?: number }, telemetry?: { score: number; moves_used: number }) => void;
@@ -66,6 +69,8 @@ interface GameScreenProps {
   onPaidRescue?: () => void;
   /** Entrega de gemas ganadas con un vídeo (mismo addGems que el resto de premios). */
   onAdBonusGems?: (amount: number) => void;
+  /** Entrega de +1 potenciador ganado con un vídeo (addHammer / addChange / addUndo). */
+  onAdPowerup?: (type: PowerupType) => void;
 }
 
 export const GameScreen = ({ 
@@ -89,6 +94,7 @@ export const GameScreen = ({
   consecutiveLossesOnLevel = 0,
   onPaidRescue,
   onAdBonusGems,
+  onAdPowerup,
 }: GameScreenProps) => {
   // BUG 2 fix — helper único: activa flag y resetea contador de derrotas del nivel
   const markPaidRescue = () => {
@@ -789,13 +795,59 @@ export const GameScreen = ({
     executePowerup(type);
   };
 
-  const handleHammerClick = () => {
+  // 🎬 Vídeo opcional: +1 potenciador gratis cuando no queda stock (máx. 3 al día entre los tres).
+  // No cambia precios ni cobro: "Usar por gemas" sigue exactamente el camino de siempre.
+  const [powerupAdOffer, setPowerupAdOffer] = useState<PowerupType | null>(null);
+  const [powerupAdLoading, setPowerupAdLoading] = useState(false);
+  const powerupAdBusyRef = useRef(false);
+  const powerupAdGrantedRef = useRef<Set<string>>(new Set());
+  const canOfferPowerupAd = () => adAvailable && !!onAdPowerup && getAdDailyLeft('powerup_free') > 0;
+  const handleWatchAdForPowerup = async () => {
+    const type = powerupAdOffer;
+    if (!type || !onAdPowerup || powerupAdBusyRef.current) return;
+    if (getAdDailyLeft('powerup_free') <= 0) return;
+    powerupAdBusyRef.current = true;
+    setPowerupAdLoading(true);
+    const attemptId = `pu-${type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    let result: Awaited<ReturnType<typeof showRewardedAd>> = 'unavailable';
+    try {
+      result = await showRewardedAd('powerup_free');
+    } finally {
+      powerupAdBusyRef.current = false;
+      setPowerupAdLoading(false);
+    }
+    if (result !== 'rewarded') {
+      if (result === 'unavailable') toast.info('Vídeo no disponible ahora. Inténtalo más tarde.');
+      return;
+    }
+    if (powerupAdGrantedRef.current.has(attemptId)) return;
+    powerupAdGrantedRef.current.add(attemptId);
+    recordAdDaily('powerup_free');
+    onAdPowerup(type);
+    trackEvent('ad_reward_granted', { placement: 'powerup_free', powerup: type, level: level.id, attempt_id: attemptId });
+    setPowerupAdOffer(null);
+    toast.success(`¡+1 ${POWERUP_AD_NAME[type]} gratis! Púlsalo para usarlo.`);
+  };
+  const handlePowerupAdPayWithGems = () => {
+    const type = powerupAdOffer;
+    if (!type || powerupAdLoading) return;
+    setPowerupAdOffer(null);
+    if (type === 'hammer') handleHammerClick(true);
+    else if (type === 'change') handleChangeClick(true);
+    else handleUndoClick(true);
+  };
+
+  const handleHammerClick = (skipAdOffer: boolean = false) => {
     // Toggle: si ya está activo, desactivar sin modal
     if (isHammerActive) {
       setIsHammerActive(false);
       return;
     }
     const hasStock = hammers > 0;
+    if (!hasStock && !skipAdOffer && canOfferPowerupAd()) {
+      setPowerupAdOffer('hammer');
+      return;
+    }
     if (!hasStock && gems < 40) {
       toast.error(t('game.not_enough_gems') || 'Necesitas 40 gemas para el Martillo');
       return;
@@ -803,7 +855,7 @@ export const GameScreen = ({
     requestPowerup('hammer', !hasStock);
   };
 
-  const handleChangeClick = () => {
+  const handleChangeClick = (skipAdOffer: boolean = false) => {
     // Toggle: si ya está activo, desactivar sin cobrar
     if (isChangeActive) {
       setIsChangeActive(false);
@@ -811,6 +863,10 @@ export const GameScreen = ({
       return;
     }
     const isPaid = changes === 0;
+    if (isPaid && !skipAdOffer && canOfferPowerupAd()) {
+      setPowerupAdOffer('change');
+      return;
+    }
     if (isPaid && gems < 60) {
       toast.error(t('game.not_enough_gems') || 'Necesitas 60 gemas para Cambio');
       return;
@@ -856,8 +912,12 @@ export const GameScreen = ({
   };
 
 
-  const handleUndoClick = () => {
+  const handleUndoClick = (skipAdOffer: boolean = false) => {
     const isPaid = undos === 0;
+    if (isPaid && !skipAdOffer && canOfferPowerupAd()) {
+      setPowerupAdOffer('undo');
+      return;
+    }
     if (isPaid && gems < 25) {
       toast.error(t('game.not_enough_gems') || 'Necesitas 25 gemas para Deshacer');
       return;
@@ -1042,7 +1102,7 @@ export const GameScreen = ({
         {/* Power-ups UI */}
         <div className="grid grid-cols-3 gap-3 mb-4">
           <button
-            onClick={handleHammerClick}
+            onClick={() => handleHammerClick()}
             disabled={gameOver}
             className={`relative p-3 rounded-2xl flex flex-col items-center gap-1 transition-all active:scale-95 ${isHammerActive ? 'bg-accent/40 border-2 border-accent shadow-gold' : 'bg-muted/30 border border-white/10'}`}
           >
@@ -1058,7 +1118,7 @@ export const GameScreen = ({
           </button>
 
           <button
-            onClick={handleChangeClick}
+            onClick={() => handleChangeClick()}
             disabled={gameOver}
             className={`relative p-3 rounded-2xl flex flex-col items-center gap-1 transition-all active:scale-95 ${isChangeActive ? 'bg-accent/40 border-2 border-accent shadow-gold' : 'bg-muted/30 border border-white/10 hover:bg-muted/40'}`}
           >
@@ -1075,7 +1135,7 @@ export const GameScreen = ({
 
 
           <button
-            onClick={handleUndoClick}
+            onClick={() => handleUndoClick()}
             disabled={gameOver}
             className="relative p-3 rounded-2xl bg-muted/30 border border-white/10 flex flex-col items-center gap-1 transition-all active:scale-95 hover:bg-muted/40"
           >
@@ -1192,6 +1252,37 @@ export const GameScreen = ({
             onCancel={handlePowerupModalCancel}
           />
         )}
+
+        {/* 🎬 Sin stock: elegir entre vídeo (+1 gratis) o el pago en gemas de siempre */}
+        <Dialog open={!!powerupAdOffer} onOpenChange={(o) => { if (!o && !powerupAdLoading) setPowerupAdOffer(null); }}>
+          {powerupAdOffer && (
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <div className="text-center text-6xl mb-2">{POWERUP_EMOJI[powerupAdOffer]}</div>
+                <DialogTitle className="text-center text-xl capitalize">{POWERUP_AD_NAME[powerupAdOffer]}: sin unidades</DialogTitle>
+                <DialogDescription className="text-center text-base pt-2">
+                  Consigue 1 gratis viendo un vídeo o úsalo con gemas.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col gap-2">
+                <Button onClick={handleWatchAdForPowerup} disabled={powerupAdLoading} className="w-full py-5 font-bold gradient-gold shadow-gold">
+                  {powerupAdLoading ? 'Cargando vídeo...' : `▶️ Ver vídeo: 1 ${POWERUP_AD_NAME[powerupAdOffer]} gratis`}
+                </Button>
+                <p className="text-center text-xs text-muted-foreground">Quedan {getAdDailyLeft('powerup_free')} vídeos de potenciador hoy</p>
+                <Button
+                  variant="outline"
+                  onClick={handlePowerupAdPayWithGems}
+                  disabled={powerupAdLoading || gems < POWERUP_COST[powerupAdOffer]}
+                >
+                  Usar por {POWERUP_COST[powerupAdOffer]} 💎
+                </Button>
+                <Button variant="ghost" onClick={() => setPowerupAdOffer(null)} disabled={powerupAdLoading}>
+                  Cancelar
+                </Button>
+              </div>
+            </DialogContent>
+          )}
+        </Dialog>
 
         {/* Modal de selección de icono para el power-up Cambio */}
         <ChangeIconModal

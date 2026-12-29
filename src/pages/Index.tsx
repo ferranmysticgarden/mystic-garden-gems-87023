@@ -1076,6 +1076,7 @@ const Index = () => {
         onUseChange={useChange}
         onUseUndo={useUndo}
         onAdBonusGems={addGems}
+        onAdPowerup={(type) => { if (type === 'hammer') addHammer(); else if (type === 'change') addChange(); else addUndo(); }}
       />
     );
   }

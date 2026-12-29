@@ -24,7 +24,7 @@ const TEST_MODE_KEY = 'mg_ads_test_mode';
 const LOAD_TIMEOUT_MS = 12000;
 const SHOW_GUARD_MS = 180000;
 
-export type AdPlacement = 'level_failed' | 'no_lives' | 'menu_gems' | 'level_win_double' | 'spin_extra';
+export type AdPlacement = 'level_failed' | 'no_lives' | 'menu_gems' | 'level_win_double' | 'spin_extra' | 'powerup_free';
 export type AdResult = 'rewarded' | 'dismissed' | 'unavailable';
 
 export const isAdsTestMode = (): boolean => {
@@ -219,6 +219,7 @@ export const canWatchAdForLife = () => getAdLivesUsedToday() < MAX_AD_LIVES_PER_
 export const AD_DAILY_LIMITS = {
   level_win_double: 5,
   spin_extra: 2,
+  powerup_free: 3,
 } as const;
 export type DailyAdPlacement = keyof typeof AD_DAILY_LIMITS;
 const dailyKey = (p: DailyAdPlacement) => `ad_${p}_${new Date().toISOString().slice(0, 10)}`;
