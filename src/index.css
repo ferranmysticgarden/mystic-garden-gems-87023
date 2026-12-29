@@ -242,3 +242,74 @@ All colors MUST be HSL.
     animation: spin 0.5s linear infinite;
   }
 }
+
+/* Vídeos bonificados: CTA común, ligero y visible sobre Android edge-to-edge. */
+@layer components {
+  .video-reward-button {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 68px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid hsl(var(--game-gold) / 0.9);
+    border-radius: 1rem;
+    background: linear-gradient(110deg, hsl(145 72% 27%) 0%, hsl(150 68% 36%) 52%, hsl(45 95% 46%) 135%);
+    color: hsl(var(--foreground));
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    will-change: transform;
+    transform: translateZ(0);
+    animation: video-reward-pulse 2.8s ease-in-out infinite;
+    transition: transform 150ms ease;
+  }
+
+  .video-reward-button:active {
+    transform: scale(0.98);
+  }
+
+  .video-reward-button:disabled {
+    cursor: wait;
+    opacity: 0.75;
+    animation: none;
+  }
+
+  .safe-offer-modal {
+    align-items: flex-start !important;
+    padding-top: max(16px, env(safe-area-inset-top, 0px)) !important;
+    padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 20px) !important;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .safe-offer-modal > :first-child {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .safe-video-dock {
+    bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 20px);
+  }
+
+  .safe-offer-dialog {
+    max-height: calc(100dvh - 32px - var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) - var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@keyframes video-reward-pulse {
+  0%, 100% { transform: translateZ(0) scale(1); }
+  50% { transform: translateZ(0) scale(1.015); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-reward-button {
+    animation: none;
+  }
+}

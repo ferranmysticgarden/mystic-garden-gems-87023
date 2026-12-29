@@ -8,6 +8,7 @@ import { OfferCountdownTimer } from '@/components/offers/OfferCountdownTimer';
 import { DiscountPrice } from '@/components/offers/DiscountPrice';
 import { PhotoTilesPreview } from '@/components/offers/PhotoTilesPreview';
 import { markOfferDismissed } from '@/utils/offerCooldown';
+import { VideoRewardButton } from '@/components/game/VideoRewardButton';
 
 const OFFER_ID = 'no_lives_starter';
 const TIMER_SECONDS = 300;
@@ -82,7 +83,7 @@ export const NoLivesModal = ({ gems, onUseGems, onClose, onUnlimitedLivesPurchas
   if (autoClosed) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 safe-offer-modal bg-black/90 flex items-center justify-center p-4 z-50">
       <div className="gradient-card shadow-card rounded-2xl p-6 max-w-md w-full relative">
         <button
           onClick={() => handleDismiss('no_thanks')}
@@ -155,20 +156,16 @@ export const NoLivesModal = ({ gems, onUseGems, onClose, onUnlimitedLivesPurchas
           )}
 
           {onWatchAdForLife && (
-            <Button
+            <VideoRewardButton
+              id="watch-ad-for-life"
               onClick={async () => {
                 if (adLoading) return;
                 setAdLoading(true);
                 try { await onWatchAdForLife(); } finally { setAdLoading(false); }
               }}
-              disabled={adLoading}
-              variant="outline"
-              className="w-full text-sm py-4"
-              id="watch-ad-for-life"
-            >
-              {adLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <span className="mr-2">▶️</span>}
-              {adLoading ? 'Cargando vídeo...' : `Ver vídeo: +1 Vida${typeof adLivesLeftToday === 'number' ? ` (quedan ${adLivesLeftToday} hoy)` : ''}`}
-            </Button>
+              loading={adLoading}
+              reward={`+1 vida${typeof adLivesLeftToday === 'number' ? ` · quedan ${adLivesLeftToday} hoy` : ''}`}
+            />
           )}
 
           <Button

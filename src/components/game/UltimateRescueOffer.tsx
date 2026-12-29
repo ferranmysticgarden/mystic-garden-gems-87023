@@ -146,7 +146,7 @@ export const UltimateRescueOffer = ({
   };
 
   return (
-    <div className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 animate-fade-in ${isShaking ? 'animate-shake' : ''}`}>
+    <div className={`fixed inset-0 safe-offer-modal z-[100] flex items-center justify-center bg-black/95 animate-fade-in ${isShaking ? 'animate-shake' : ''}`}>
       <div className="relative max-w-sm mx-4 w-full">
         <div className="absolute inset-0 bg-gradient-to-r from-destructive via-game-orange to-destructive rounded-3xl blur-xl opacity-40 animate-pulse" />
         

@@ -9,6 +9,7 @@ import { usePayment } from '@/hooks/usePayment';
 import { trackEvent } from '@/lib/trackEvent';
 import { toast } from 'sonner';
 import { isRewardedAdAvailable, showRewardedAd, getAdDailyLeft, recordAdDaily } from '@/lib/rewardedAds';
+import { VideoRewardButton } from './VideoRewardButton';
 
 const REWARDS = [
   { gems: 10, color: '#FF6B6B', label: '10 💎' },
@@ -233,7 +234,7 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
+    <div className="fixed inset-0 safe-offer-modal z-50 flex items-center justify-center bg-black/90">
       <div className="relative bg-gradient-to-b from-purple-900 to-indigo-900 rounded-3xl p-6 max-w-sm mx-4 border-4 border-yellow-400 shadow-2xl">
         <button 
           onClick={handleLocalClose}
@@ -333,14 +334,12 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
 
         {/* 🎬 Giro extra por vídeo — opcional, solo cuando ya no queda el giro gratis */}
         {adAvailable && !canSpin && !spinning && adSpinsLeft > 0 && (
-          <Button
+          <VideoRewardButton
             onClick={handleWatchAdForSpin}
-            disabled={adLoading}
-            variant="outline"
-            className="w-full mt-3 py-4 font-bold border-2 border-yellow-400/60 bg-white/10 text-yellow-100 hover:bg-white/20 hover:text-yellow-50"
-          >
-            {adLoading ? 'Cargando vídeo...' : `▶️ Ver vídeo: giro extra gratis (quedan ${adSpinsLeft} hoy)`}
-          </Button>
+            loading={adLoading}
+            reward={`Giro extra gratis · quedan ${adSpinsLeft} hoy`}
+            className="mt-3"
+          />
         )}
 
         <p className="text-center text-purple-200 text-sm mt-3">

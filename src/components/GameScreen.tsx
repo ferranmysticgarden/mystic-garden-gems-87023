@@ -14,6 +14,7 @@ import { Level10Paywall } from './game/Level10Paywall';
 import { Level6Offer } from './game/Level6Offer';
 import { UltimateRescueOffer } from './game/UltimateRescueOffer';
 import { LevelCompleteCelebration } from './effects/LevelCompleteCelebration';
+import { VideoRewardButton } from './game/VideoRewardButton';
 import { Level1Tutorial } from './game/Level1Tutorial';
 import { PowerupIntroModal } from './game/PowerupIntroModal';
 import { shouldShowIntro, markIntroShown, shouldConfirmSpend, incrementConfirmCount, POWERUP_COST, POWERUP_EMOJI, type PowerupType } from '@/utils/powerupTutorial';
@@ -950,6 +951,15 @@ export const GameScreen = ({
     finalizeDefeat('rescue_dismiss');
   };
 
+  const movesVideoButton = (
+    <VideoRewardButton
+      id="watch-ad-for-moves"
+      onClick={handleWatchAdForMoves}
+      loading={adLoading}
+      reward="+5 movimientos"
+    />
+  );
+
   const getProgress = () => {
     if (level.objective.type === 'score') {
       return `${score} / ${level.objective.count}`;
@@ -1197,7 +1207,9 @@ export const GameScreen = ({
             progressPercent={progressAtLoss}
             onPurchase={handleDefeatPacksBuy}
             onDismiss={handleDefeatPacksExit}
-        />
+            videoReward={adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall &&
+              (gameOver || showRescueOffer || showDefeatPacksOffer) ? movesVideoButton : undefined}
+          />
         )}
 
         {/* Level 6 Offer */}
@@ -1256,7 +1268,7 @@ export const GameScreen = ({
         {/* 🎬 Sin stock: elegir entre vídeo (+1 gratis) o el pago en gemas de siempre */}
         <Dialog open={!!powerupAdOffer} onOpenChange={(o) => { if (!o && !powerupAdLoading) setPowerupAdOffer(null); }}>
           {powerupAdOffer && (
-            <DialogContent className="max-w-sm">
+            <DialogContent className="safe-offer-dialog max-w-sm">
               <DialogHeader>
                 <div className="text-center text-6xl mb-2">{POWERUP_EMOJI[powerupAdOffer]}</div>
                 <DialogTitle className="text-center text-xl capitalize">{POWERUP_AD_NAME[powerupAdOffer]}: sin unidades</DialogTitle>
@@ -1265,9 +1277,11 @@ export const GameScreen = ({
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-2">
-                <Button onClick={handleWatchAdForPowerup} disabled={powerupAdLoading} className="w-full py-5 font-bold gradient-gold shadow-gold">
-                  {powerupAdLoading ? 'Cargando vídeo...' : `▶️ Ver vídeo: 1 ${POWERUP_AD_NAME[powerupAdOffer]} gratis`}
-                </Button>
+                <VideoRewardButton
+                  onClick={handleWatchAdForPowerup}
+                  loading={powerupAdLoading}
+                  reward={`1 ${POWERUP_AD_NAME[powerupAdOffer]} gratis`}
+                />
                 <p className="text-center text-xs text-muted-foreground">Quedan {getAdDailyLeft('powerup_free')} vídeos de potenciador hoy</p>
                 <Button
                   variant="outline"
@@ -1318,17 +1332,10 @@ export const GameScreen = ({
         )}
 
         {/* 🎬 Vídeo bonificado: +5 movimientos, una vez por intento (solo AAB con AdMob) */}
-        {adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall &&
+        {adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall && !showDefeatPacksOffer &&
           (gameOver || showRescueOffer || showDefeatPacksOffer) && (
-          <div className="fixed bottom-4 left-0 right-0 z-[70] flex justify-center px-4 pointer-events-none">
-            <Button
-              onClick={handleWatchAdForMoves}
-              disabled={adLoading}
-              className="pointer-events-auto w-full max-w-sm py-5 text-base font-bold gradient-gold shadow-gold"
-              id="watch-ad-for-moves"
-            >
-              {adLoading ? 'Cargando vídeo...' : '▶️ Ver vídeo: +5 movimientos'}
-            </Button>
+          <div className="safe-video-dock fixed left-0 right-0 z-[70] flex justify-center px-4 pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-sm">{movesVideoButton}</div>
           </div>
         )}
 

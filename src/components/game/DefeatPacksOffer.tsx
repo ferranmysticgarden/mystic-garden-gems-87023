@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { X, Zap, Shield, Crown, Star } from 'lucide-react';
 import { PremiumButton } from '@/components/ui/PremiumButton';
 import { usePayment } from '@/hooks/usePayment';
@@ -9,6 +9,8 @@ interface DefeatPacksOfferProps {
   progressPercent: number;
   onPurchase: () => void;
   onDismiss: () => void;
+  /** Botón opcional de vídeo; se renderiza encima de los packs, sin lógica propia. */
+  videoReward?: ReactNode;
 }
 
 /**
@@ -19,7 +21,8 @@ interface DefeatPacksOfferProps {
 export const DefeatPacksOffer = ({ 
   progressPercent, 
   onPurchase, 
-  onDismiss 
+  onDismiss,
+  videoReward,
 }: DefeatPacksOfferProps) => {
   const [loading, setLoading] = useState<string | null>(null);
   const { createPayment, getPrice } = usePayment();
@@ -65,7 +68,7 @@ export const DefeatPacksOffer = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 animate-fade-in">
+    <div className="fixed inset-0 safe-offer-modal z-50 flex items-center justify-center bg-black/90 animate-fade-in">
       <div className="relative max-w-md mx-4 w-full">
         {/* Close button */}
         <button 
@@ -84,6 +87,8 @@ export const DefeatPacksOffer = ({
             Completaste el <span className="text-yellow-400 font-bold">{Math.round(progressPercent)}%</span> del nivel
           </p>
         </div>
+
+        {videoReward && <div className="mb-4">{videoReward}</div>}
 
         {/* Packs Grid */}
         <div className="space-y-3">

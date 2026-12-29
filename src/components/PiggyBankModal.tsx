@@ -44,7 +44,7 @@ export const PiggyBankModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 safe-offer-modal z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div className="relative w-full max-w-sm rounded-2xl bg-gradient-to-b from-pink-900 to-purple-900 p-6 border-2 border-pink-400 shadow-2xl">
         <button
           onClick={onClose}

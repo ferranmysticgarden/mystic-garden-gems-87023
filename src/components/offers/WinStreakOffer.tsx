@@ -30,7 +30,7 @@ export const WinStreakOffer = ({ streakCount, onClose }: WinStreakOfferProps) =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 safe-offer-modal z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div className="relative w-full max-w-sm rounded-2xl bg-gradient-to-b from-emerald-900 to-cyan-900 p-6 border-2 border-emerald-400 shadow-2xl">
         <button onClick={onClose} className="absolute top-3 right-3 text-white/60 hover:text-white">
           <X className="w-5 h-5" />

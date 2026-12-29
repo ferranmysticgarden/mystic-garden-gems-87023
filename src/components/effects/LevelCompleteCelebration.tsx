@@ -3,6 +3,7 @@ import { Star, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/useLanguage';
 import confetti from 'canvas-confetti';
+import { VideoRewardButton } from '@/components/game/VideoRewardButton';
 
 interface LevelCompleteCelebrationProps {
   levelId: number;
@@ -90,7 +91,7 @@ export const LevelCompleteCelebration = ({
   }, [gemsEarned]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 animate-fade-in">
+    <div className="safe-offer-modal fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 animate-fade-in">
       <div
         className="relative w-full max-w-sm rounded-3xl p-6 border-4 border-yellow-400/60 shadow-2xl animate-scale-in overflow-hidden"
         style={{
@@ -189,13 +190,12 @@ export const LevelCompleteCelebration = ({
 
         {/* Vídeo opcional: duplica las gemas del nivel */}
         {doubleAd && !doubleAd.done && (
-          <Button
+          <VideoRewardButton
             onClick={doubleAd.onWatch}
-            disabled={doubleAd.loading}
-            className="relative z-10 w-full py-5 mb-3 text-base font-bold gradient-gold shadow-gold active:scale-95 transition-transform"
-          >
-            {doubleAd.loading ? 'Cargando vídeo...' : `▶️ Ver vídeo: duplica tus gemas (+${doubleAd.gems} 💎)`}
-          </Button>
+            loading={doubleAd.loading}
+            reward={`Duplica tus gemas: +${doubleAd.gems} 💎`}
+            className="relative z-10 mb-3"
+          />
         )}
         {doubleAd?.done && (
           <p className="relative z-10 text-center mb-3 text-sm font-bold text-yellow-300">
