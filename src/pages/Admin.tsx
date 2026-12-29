@@ -6,32 +6,51 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { isAdsTestMode, setAdsTestMode } from '@/lib/rewardedAds';
+import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
 const AdsTestModeToggle = () => {
   const [on, setOn] = useState(isAdsTestMode());
+  const adsOff = ADMOB_DISABLED_FOR_TEST;
+  const pluginReady = isRewardedAdAvailable();
   return (
     <div className="px-4 pt-3">
-      <Card className="p-3 flex items-center justify-between gap-3">
-        <div className="text-sm">
-          <p className="font-semibold">Anuncios de prueba en este móvil</p>
-          <p className="text-muted-foreground text-xs">
-            {on ? 'ACTIVADO: verás anuncios de prueba de Google.' : 'Desactivado: verías anuncios reales. No los toques.'}
-          </p>
+      <Card className={`p-3 border-2 ${on ? 'border-emerald-500' : 'border-destructive'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <p className="font-semibold">Anuncios de prueba en este móvil</p>
+            <p
+              data-testid="ads-test-mode-status"
+              className={`text-sm font-bold ${on ? 'text-emerald-500' : 'text-destructive'}`}
+            >
+              {on ? '🟢 MODO PRUEBA ACTIVO en este móvil' : '🔴 MODO PRUEBA DESACTIVADO: anuncios REALES'}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {on
+                ? 'Todos los vídeos de este móvil usan el bloque de prueba de Google ("Test Ad").'
+                : 'No toques los botones de vídeo en este móvil hasta activarlo.'}
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant={on ? 'default' : 'outline'}
+            onClick={() => {
+              const next = !on;
+              setAdsTestMode(next);
+              setOn(isAdsTestMode());
+            }}
+          >
+            {on ? 'Desactivar' : 'Activar'}
+          </Button>
         </div>
-        <Button
-          size="sm"
-          variant={on ? 'default' : 'outline'}
-          onClick={() => {
-            const next = !on;
-            setAdsTestMode(next);
-            setOn(next);
-            alert('Cierra la app del todo y vuelve a abrirla para aplicar el cambio.');
-          }}
-        >
-          {on ? 'Desactivar' : 'Activar'}
-        </Button>
+        <p data-testid="ads-general-status" className="text-xs text-muted-foreground mt-2">
+          {adsOff
+            ? 'Anuncios APAGADOS en esta versión (interruptor general).'
+            : pluginReady
+              ? 'Anuncios encendidos y disponibles en este móvil.'
+              : 'Anuncios encendidos, pero no disponibles aquí (web o versión sin AdMob).'}
+          {' '}El ajuste vale desde el siguiente vídeo, sin reiniciar.
+        </p>
       </Card>
     </div>
   );

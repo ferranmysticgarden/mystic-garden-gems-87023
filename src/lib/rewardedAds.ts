@@ -49,38 +49,73 @@ export const isRewardedAdAvailable = (): boolean => {
 let initPromise: Promise<boolean> | null = null;
 let inFlight = false;
 
-/** Inicializa AdMob + aviso de privacidad (GDPR/UMP). Idempotente, nunca lanza. */
+const INIT_STEP_TIMEOUT_MS = 8000;
+// El aviso de privacidad espera a que la persona responda: margen amplio, pero nunca infinito.
+const CONSENT_FORM_GUARD_MS = 120000;
+const DISMISS_GRACE_MS = 400;
+
+/** Espera con límite. El temporizador se cancela siempre al terminar. */
+const withTimeout = <T,>(p: Promise<T>, ms: number, label: string): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(label)), ms);
+    p.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); },
+    );
+  });
+
+const errMsg = (e: unknown) => String((e as Error)?.message ?? e);
+
+/**
+ * Consentimiento (UMP) + inicialización de AdMob. PEREZOSO: solo se llama
+ * desde `showRewardedAd`, es decir, cuando el jugador pulsa un botón de vídeo.
+ * Nunca al abrir el menú ni durante la partida. Idempotente, nunca lanza,
+ * nunca se queda colgado. Si falla, el siguiente toque lo reintenta.
+ */
 export const initRewardedAds = (): Promise<boolean> => {
   if (!isRewardedAdAvailable()) return Promise.resolve(false);
   if (initPromise) return initPromise;
-  initPromise = (async () => {
+  const run: Promise<boolean> = (async () => {
     try {
       const { AdMob, AdmobConsentStatus } = await import('@capacitor-community/admob');
       const testMode = isAdsTestMode();
-      await AdMob.initialize({ initializeForTesting: testMode });
+
+      // 1) Consentimiento primero. Sin permiso confirmado no se inicializa nada.
+      let canRequestAds = false;
       try {
-        const info = await AdMob.requestConsentInfo();
-        trackEvent('ad_consent_status', { status: info.status, form: info.isConsentFormAvailable });
+        let info = await withTimeout(AdMob.requestConsentInfo(), INIT_STEP_TIMEOUT_MS, 'consent_timeout');
+        trackEvent('ad_consent_status', { status: info.status, form: info.isConsentFormAvailable, can_request: info.canRequestAds });
         if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
-          const after = await AdMob.showConsentForm();
-          trackEvent('ad_consent_result', { status: after.status });
+          info = await withTimeout(AdMob.showConsentForm(), CONSENT_FORM_GUARD_MS, 'consent_form_timeout');
+          trackEvent('ad_consent_result', { status: info.status, can_request: info.canRequestAds });
         }
+        canRequestAds = info.canRequestAds === true;
       } catch (e) {
-        trackEvent('ad_consent_error', { message: String((e as Error)?.message ?? e) });
+        trackEvent('ad_consent_error', { message: errMsg(e) });
+        return false;
       }
+      if (!canRequestAds) {
+        trackEvent('ad_consent_blocked', { test_mode: testMode });
+        return false;
+      }
+
+      // 2) Solo con permiso: inicializar el SDK.
+      await withTimeout(AdMob.initialize({ initializeForTesting: testMode }), INIT_STEP_TIMEOUT_MS, 'init_timeout');
       trackEvent('ad_init_ok', { test_mode: testMode });
       return true;
     } catch (e) {
-      trackEvent('ad_init_fail', { message: String((e as Error)?.message ?? e) });
-      initPromise = null;
+      trackEvent('ad_init_fail', { message: errMsg(e) });
       return false;
     }
   })();
-  return initPromise;
+  initPromise = run;
+  run.then((ok) => { if (!ok && initPromise === run) initPromise = null; });
+  return run;
 };
 
 /** Carga y muestra un vídeo bonificado. Nunca lanza, nunca se queda colgado. */
 export const showRewardedAd = async (placement: AdPlacement): Promise<AdResult> => {
+  // El modo prueba se lee en CADA solicitud, antes de pedir nada a Google.
   const testMode = isAdsTestMode();
   const base = { placement, test_mode: testMode };
   if (!isRewardedAdAvailable()) {
@@ -92,6 +127,8 @@ export const showRewardedAd = async (placement: AdPlacement): Promise<AdResult> 
   trackEvent('ad_requested', base);
 
   const handles: { remove: () => Promise<void> }[] = [];
+  let guardTimer: ReturnType<typeof setTimeout> | null = null;
+  let graceTimer: ReturnType<typeof setTimeout> | null = null;
   try {
     const ok = await initRewardedAds();
     if (!ok) {
@@ -101,60 +138,67 @@ export const showRewardedAd = async (placement: AdPlacement): Promise<AdResult> 
     const { AdMob, RewardAdPluginEvents } = await import('@capacitor-community/admob');
 
     let rewarded = false;
-    const result = await new Promise<AdResult>(async (resolve) => {
-      let settled = false;
-      const done = (r: AdResult) => { if (!settled) { settled = true; resolve(r); } };
-
-      handles.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
-        rewarded = true;
-        trackEvent('ad_rewarded', base);
-      }));
-      handles.push(await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
-        done(rewarded ? 'rewarded' : 'dismissed');
-      }));
-      handles.push(await AdMob.addListener(RewardAdPluginEvents.FailedToShow, (err: any) => {
-        trackEvent('ad_failed', { ...base, stage: 'show', code: err?.code ?? null, message: err?.message ?? null });
-        done('unavailable');
-      }));
-      handles.push(await AdMob.addListener(RewardAdPluginEvents.Showed, () => {
-        trackEvent('ad_shown', base);
-      }));
-
-      try {
-        await Promise.race([
-          AdMob.prepareRewardVideoAd({
-            adId: testMode ? GOOGLE_TEST_REWARDED_UNIT : REAL_REWARDED_UNIT,
-            isTesting: testMode,
-          }),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('load_timeout')), LOAD_TIMEOUT_MS)),
-        ]);
-        trackEvent('ad_loaded', base);
-      } catch (e: any) {
-        trackEvent('ad_failed', { ...base, stage: 'load', code: e?.code ?? null, message: String(e?.message ?? e) });
-        done('unavailable');
-        return;
-      }
-
-      // Guardia: si el SDK nunca emite Dismissed, no dejamos al jugador bloqueado.
-      setTimeout(() => done(rewarded ? 'rewarded' : 'unavailable'), SHOW_GUARD_MS);
-
-      try {
-        const item = await AdMob.showRewardVideoAd();
-        if (item && typeof (item as any).amount === 'number' && (item as any).amount > 0) {
-          rewarded = true;
-        }
-      } catch (e: any) {
-        trackEvent('ad_failed', { ...base, stage: 'show_call', message: String(e?.message ?? e) });
-        done(rewarded ? 'rewarded' : 'unavailable');
-      }
+    let settled = false;
+    let settle: (r: AdResult) => void = () => {};
+    // Ejecutor síncrono: si falla cualquier paso previo, nada queda pendiente.
+    const outcome = new Promise<AdResult>((resolve) => {
+      settle = (r) => { if (!settled) { settled = true; resolve(r); } };
     });
 
+    handles.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
+      rewarded = true;
+      trackEvent('ad_rewarded', base);
+    }));
+    handles.push(await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
+      if (rewarded) { settle('rewarded'); return; }
+      // Pequeño margen por si el aviso de premio llega justo después del cierre.
+      graceTimer = setTimeout(() => settle(rewarded ? 'rewarded' : 'dismissed'), DISMISS_GRACE_MS);
+    }));
+    handles.push(await AdMob.addListener(RewardAdPluginEvents.FailedToShow, (err: any) => {
+      trackEvent('ad_failed', { ...base, stage: 'show', code: err?.code ?? null, message: err?.message ?? null });
+      settle('unavailable');
+    }));
+    handles.push(await AdMob.addListener(RewardAdPluginEvents.Showed, () => {
+      trackEvent('ad_shown', base);
+    }));
+
+    try {
+      await withTimeout(
+        AdMob.prepareRewardVideoAd({
+          adId: testMode ? GOOGLE_TEST_REWARDED_UNIT : REAL_REWARDED_UNIT,
+          isTesting: testMode,
+        }),
+        LOAD_TIMEOUT_MS,
+        'load_timeout',
+      );
+      trackEvent('ad_loaded', base);
+    } catch (e: any) {
+      trackEvent('ad_failed', { ...base, stage: 'load', code: e?.code ?? null, message: errMsg(e) });
+      return 'unavailable';
+    }
+
+    // Guardia: si el SDK nunca avisa del cierre, no dejamos al jugador bloqueado.
+    guardTimer = setTimeout(() => settle(rewarded ? 'rewarded' : 'unavailable'), SHOW_GUARD_MS);
+
+    AdMob.showRewardVideoAd().then(
+      (item) => {
+        if (item && typeof (item as any).amount === 'number' && (item as any).amount > 0) rewarded = true;
+      },
+      (e: any) => {
+        trackEvent('ad_failed', { ...base, stage: 'show_call', message: errMsg(e) });
+        settle(rewarded ? 'rewarded' : 'unavailable');
+      },
+    );
+
+    const result = await outcome;
     if (result === 'dismissed') trackEvent('ad_dismissed_early', base);
     return result;
   } catch (e) {
-    trackEvent('ad_failed', { ...base, stage: 'unexpected', message: String((e as Error)?.message ?? e) });
+    trackEvent('ad_failed', { ...base, stage: 'unexpected', message: errMsg(e) });
     return 'unavailable';
   } finally {
+    if (guardTimer) clearTimeout(guardTimer);
+    if (graceTimer) clearTimeout(graceTimer);
     for (const h of handles) { try { await h.remove(); } catch {} }
     inFlight = false;
   }
