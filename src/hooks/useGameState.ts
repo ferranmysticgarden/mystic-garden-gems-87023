@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { trackEvent } from '@/lib/trackEvent';
 import { useAuth } from './useAuth';
+import { LEVELS } from '@/data/levels';
+
+const NORMAL_LEVEL_IDS = new Set(LEVELS.filter((level) => !level.bonus).map((level) => level.id));
 
 export interface GameState {
   lives: number;
@@ -346,7 +349,13 @@ export const useGameState = () => {
         ? prev.completedLevels
         : [...prev.completedLevels, levelId];
 
-      const newCurrent = advanceLevel ? levelId + 1 : prev.currentLevel;
+      const maxUnlockedLevel = Math.min(
+        Math.max(...NORMAL_LEVEL_IDS),
+        Math.max(0, ...newCompletedLevels.filter((id) => NORMAL_LEVEL_IDS.has(id))) + 1,
+      );
+      const newCurrent = advanceLevel && NORMAL_LEVEL_IDS.has(levelId)
+        ? Math.max(NORMAL_LEVEL_IDS.has(prev.currentLevel) ? prev.currentLevel : 1, maxUnlockedLevel)
+        : prev.currentLevel;
       const safeStarsEarned = Math.max(1, Math.min(3, Math.round(starsEarned || 3)));
       console.log('[GAME] State update: currentLevel', prev.currentLevel, '→', newCurrent, 'completed:', newCompletedLevels);
       return {

@@ -17,6 +17,7 @@ const ROW_HEIGHT = 120;
 const UNLOCKED_NODE_SIZE = 76;
 const LOCKED_NODE_SIZE = 66;
 const COLS = 3;
+const NORMAL_LEVEL_IDS = new Set(LEVELS.filter((level) => !level.bonus).map((level) => level.id));
 
 interface NodePos {
   id: number;
@@ -142,6 +143,10 @@ export const LevelMap = ({
   }, [currentLevel]);
 
   const completedSet = new Set(completedLevels);
+  const maxUnlockedLevel = Math.min(
+    Math.max(...NORMAL_LEVEL_IDS),
+    Math.max(0, ...completedLevels.filter((id) => NORMAL_LEVEL_IDS.has(id))) + 1,
+  );
   const world = getWorldForLevel(currentLevel);
   const worldTint = WORLD_TINTS[world.id] ?? WORLD_TINTS[1];
 
@@ -193,7 +198,7 @@ export const LevelMap = ({
         {nodes.map((n) => {
           const isCompleted = completedSet.has(n.id);
           const isCurrent = n.id === currentLevel;
-          const isUnlocked = n.id <= currentLevel;
+          const isUnlocked = NORMAL_LEVEL_IDS.has(n.id) && (isCompleted || n.id <= maxUnlockedLevel);
           const isLocked = !isUnlocked;
           const nodeState = isCompleted ? "completed" : isCurrent ? "current" : isLocked ? "locked" : "unlocked";
           const nodeSize = isLocked ? LOCKED_NODE_SIZE : UNLOCKED_NODE_SIZE;

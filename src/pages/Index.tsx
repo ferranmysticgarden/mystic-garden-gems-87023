@@ -98,6 +98,7 @@ import { useUserThemes } from "@/hooks/useUserThemes";
 import { EventBanner } from "@/components/game/EventBanner";
 import { getRewardMultiplier, getCurrentEvent } from "@/data/events";
 type Screen = "menu" | "game" | "levels" | "shop" | "customize" | "howtoplay";
+const NORMAL_LEVEL_IDS = new Set(LEVELS.filter((level) => !level.bonus).map((level) => level.id));
 const Index = () => {
   const navigate = useNavigate();
   const adminTapsRef = useRef<number[]>([]);
@@ -804,13 +805,16 @@ const Index = () => {
     setScreen("menu");
   }, [loseLife, currentLevel.id]);
   const handleSelectLevel = (levelId: number) => {
-    const maxUnlockedLevel = Math.max(1, ...gameState.completedLevels) + 1;
+    const maxUnlockedLevel = Math.min(
+      Math.max(...NORMAL_LEVEL_IDS),
+      Math.max(0, ...gameState.completedLevels.filter((id) => NORMAL_LEVEL_IDS.has(id))) + 1,
+    );
     const lvl = LEVELS.find((l) => l.id === levelId);
     const isBonus = !!lvl?.bonus;
     const baseId = isBonus ? levelId - 100 : levelId;
     const unlocked = isBonus
       ? gameState.completedLevels.includes(baseId)
-      : levelId <= maxUnlockedLevel;
+      : NORMAL_LEVEL_IDS.has(levelId) && (gameState.completedLevels.includes(levelId) || levelId <= maxUnlockedLevel);
     if (!unlocked) {
       toast.error("Nivel bloqueado. Completa niveles anteriores.");
       return;
@@ -1094,7 +1098,10 @@ const Index = () => {
   }
 
   if (screen === "levels") {
-    const maxUnlockedLevel = Math.max(1, ...gameState.completedLevels) + 1;
+    const maxUnlockedLevel = Math.min(
+      Math.max(...NORMAL_LEVEL_IDS),
+      Math.max(0, ...gameState.completedLevels.filter((id) => NORMAL_LEVEL_IDS.has(id))) + 1,
+    );
     return (
       <LevelSelect
         unlockedLevels={maxUnlockedLevel}
