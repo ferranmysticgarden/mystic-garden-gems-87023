@@ -369,3 +369,15 @@ html.mg-lite [class~="blur-2xl"],
 html.mg-lite [class~="blur-3xl"] {
   display: none !important;
 }
+
+/* Destello blanco de la cascada del tablero (también se evita desde Board.tsx). */
+html.mg-lite .mg-board-flash {
+  display: none !important;
+}
+
+/* Capas decorativas a pantalla o tarjeta completa (partículas, chispas, pétalos,
+   brillo que barre los botones). No son pulsables ni contienen información.
+   El mapa (capa con aria-hidden) se deja como está: solo pierde la animación. */
+html.mg-lite .pointer-events-none.overflow-hidden.inset-0:not([aria-hidden="true"]) {
+  display: none !important;
+}

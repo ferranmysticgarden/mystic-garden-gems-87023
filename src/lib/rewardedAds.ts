@@ -13,6 +13,7 @@
 import { Capacitor } from '@capacitor/core';
 import { trackEvent as sendTrackEvent } from '@/lib/trackEvent';
 import { diagAdEvent } from '@/lib/perfDiagnostics';
+import { activateAutoLightMode } from './lightMode';
 
 // Mismo registro de siempre; además deja copia local en el diagnóstico de Admin
 // (no hace nada si ese diagnóstico está apagado).
@@ -82,6 +83,9 @@ const errMsg = (e: unknown) => String((e as Error)?.message ?? e);
  */
 export const initRewardedAds = (): Promise<boolean> => {
   if (!isRewardedAdAvailable()) return Promise.resolve(false);
+  // Modo ligero automático: desde el primer inicio de anuncios (antes del
+  // consentimiento) y hasta cerrar la app. Solo quita efectos decorativos.
+  try { if (activateAutoLightMode()) diagAdEvent('modo_ligero_auto'); } catch {}
   if (initPromise) return initPromise;
   const run: Promise<boolean> = (async () => {
     try {

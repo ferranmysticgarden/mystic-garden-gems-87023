@@ -5,6 +5,7 @@ import { backgroundMusic } from '@/hooks/useBackgroundMusic';
 import { useLanguage } from '@/hooks/useLanguage';
 import { TILE_TYPES } from '@/constants/tileTypes';
 import { ScreenShake } from '@/components/game/ScreenShake';
+import { isLightMode } from '@/lib/lightMode';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { useHaptics } from '@/hooks/useHaptics';
 
@@ -351,7 +352,7 @@ export const Board = ({
       else if (biggestGroup >= 4) impact('medium');
       else impact('light');
       // Flash blanco en combo x5+
-      if (step >= 5) {
+      if (step >= 5 && !isLightMode()) {
         setFlash(true);
         setTimeout(() => setFlash(false), 140);
       }
@@ -644,7 +645,7 @@ export const Board = ({
 
           {flash && (
             <div
-              className="absolute inset-0 pointer-events-none z-40 rounded-2xl"
+              className="mg-board-flash absolute inset-0 pointer-events-none z-40 rounded-2xl"
               style={{
                 background: 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 70%)',
                 animation: 'fade-out 140ms ease-out forwards',

@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { setLightMode, useLightMode } from '@/lib/lightMode';
+import { getLightModeReason, setLightMode, useLightMode } from '@/lib/lightMode';
 import { clearPerfDiag, getPerfDiagSummary, isPerfDiagEnabled, setPerfDiagEnabled, usePerfDiagVersion } from '@/lib/perfDiagnostics';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 
@@ -58,27 +58,35 @@ const AdsTestModeToggle = () => {
   );
 };
 
-/** Modo ligero (diagnóstico): quita efectos decorativos solo en este dispositivo. Apagado por defecto. */
+/** Modo ligero: automático tras el primer vídeo; este interruptor lo FUERZA siempre en este móvil (para comparar). */
+const LIGHT_REASON_TEXT: Record<string, string> = {
+  off: '⚪ DESACTIVADO (se activará solo al pulsar el primer vídeo)',
+  manual: '🟢 ACTIVO · motivo: MANUAL (forzado aquí)',
+  auto: '🟢 ACTIVO · motivo: AUTOMÁTICO (ya se iniciaron los anuncios en esta sesión)',
+  'manual+auto': '🟢 ACTIVO · motivo: MANUAL (forzado aquí) + AUTOMÁTICO (anuncios iniciados)',
+};
 const LightModeToggle = () => {
   const on = useLightMode();
+  const reason = getLightModeReason();
+  const forced = reason === 'manual' || reason === 'manual+auto';
   return (
     <div className="px-4 pt-3">
       <Card className={`p-3 border-2 ${on ? 'border-emerald-500' : 'border-border'}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="text-sm">
-            <p className="font-semibold">Modo ligero (diagnóstico): quita efectos decorativos</p>
+            <p className="font-semibold">Forzar modo ligero (diagnóstico): quita efectos decorativos</p>
             <p
               data-testid="light-mode-status"
               className={`text-sm font-bold ${on ? 'text-emerald-500' : 'text-muted-foreground'}`}
             >
-              {on ? '🟢 ACTIVO' : '⚪ DESACTIVADO'}
+              {LIGHT_REASON_TEXT[reason]}
             </p>
             <p className="text-muted-foreground text-xs">
-              Sin partículas, confeti, animaciones continuas, sombras ni desenfoques. Solo en este móvil; se aplica al momento.
+              Sin partículas, confeti, animaciones continuas, sombras, desenfoques ni destello del tablero. El automático dura hasta cerrar la app del todo; forzarlo lo deja siempre en este móvil.
             </p>
           </div>
-          <Button size="sm" variant={on ? 'default' : 'outline'} onClick={() => setLightMode(!on)}>
-            {on ? 'Desactivar' : 'Activar'}
+          <Button size="sm" variant={forced ? 'default' : 'outline'} onClick={() => setLightMode(!forced)}>
+            {forced ? 'Dejar de forzar' : 'Forzar'}
           </Button>
         </div>
       </Card>
@@ -94,7 +102,7 @@ const PerfDiagPanel = () => {
   const [copied, setCopied] = useState(false);
   const on = isPerfDiagEnabled();
   const text = getPerfDiagSummary([
-    `Modo ligero: ${light ? 'SÍ' : 'NO'} · Anuncios de prueba: ${isAdsTestMode() ? 'SÍ' : 'NO'}`,
+    `Modo ligero: ${light ? 'SÍ' : 'NO'} (${getLightModeReason()}) · Anuncios de prueba: ${isAdsTestMode() ? 'SÍ' : 'NO'}`,
   ]);
   const copy = async () => {
     let ok = false;
