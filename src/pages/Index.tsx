@@ -986,7 +986,13 @@ const Index = () => {
       toast.info("Vídeo no disponible ahora. Inténtalo más tarde.");
     }
   };
-  const handleRewardedAdEarned = (gems: number) => {
+  // Único camino de entrega del vídeo del menú: addGems, una sola vez por intento.
+  const grantedAdAttemptsRef = useRef<Set<string>>(new Set());
+  const handleRewardedAdEarned = (gems: number, attemptId: string) => {
+    if (!attemptId || grantedAdAttemptsRef.current.has(attemptId)) return;
+    grantedAdAttemptsRef.current.add(attemptId);
+    addGems(gems);
+    trackEvent('ad_reward_granted', { placement: 'menu_gems', gems, attempt_id: attemptId });
     toast.success(`¡Ganaste ${gems} gemas! 💎`);
   };
   const handleDirectGoogleSignIn = async () => {
@@ -1306,8 +1312,8 @@ const Index = () => {
               </button>
             </div>
             <RewardedAds
-              onRewardEarned={(g) => {
-                handleRewardedAdEarned(g);
+              onRewardEarned={(g, attemptId) => {
+                handleRewardedAdEarned(g, attemptId);
                 setShowAdModal(false);
               }}
               currentLevel={gameState.currentLevel}
