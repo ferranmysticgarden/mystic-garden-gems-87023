@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { setLightMode, useLightMode } from '@/lib/lightMode';
+import { clearPerfDiag, getPerfDiagSummary, isPerfDiagEnabled, setPerfDiagEnabled, usePerfDiagVersion } from '@/lib/perfDiagnostics';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
@@ -80,6 +81,72 @@ const LightModeToggle = () => {
             {on ? 'Desactivar' : 'Activar'}
           </Button>
         </div>
+      </Card>
+    </div>
+  );
+};
+
+/** Diagnóstico de rendimiento: registro local (sin red) de pausas, errores y eventos de anuncios. Apagado por defecto. */
+const PerfDiagPanel = () => {
+  usePerfDiagVersion();
+  const light = useLightMode();
+  const [, setTick] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const on = isPerfDiagEnabled();
+  const text = getPerfDiagSummary([
+    `Modo ligero: ${light ? 'SÍ' : 'NO'} · Anuncios de prueba: ${isAdsTestMode() ? 'SÍ' : 'NO'}`,
+  ]);
+  const copy = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
+    }
+    setCopied(ok);
+    if (ok) setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="px-4 pt-3">
+      <Card className={`p-3 border-2 ${on ? 'border-emerald-500' : 'border-border'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <p className="font-semibold">Diagnóstico de rendimiento</p>
+            <p
+              data-testid="perf-diag-status"
+              className={`text-sm font-bold ${on ? 'text-emerald-500' : 'text-muted-foreground'}`}
+            >
+              {on ? '🟢 ACTIVO' : '⚪ DESACTIVADO'}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Guarda en este móvil los últimos 100 eventos (pausas, errores, anuncios). No envía nada a ningún sitio.
+            </p>
+          </div>
+          <Button size="sm" variant={on ? 'default' : 'outline'} onClick={() => setPerfDiagEnabled(!on)}>
+            {on ? 'Desactivar' : 'Activar'}
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <Button size="sm" variant="outline" onClick={() => setTick((t) => t + 1)}>Actualizar</Button>
+          <Button size="sm" variant="outline" onClick={copy}>{copied ? 'Copiado ✓' : 'Copiar'}</Button>
+          <Button size="sm" variant="outline" onClick={() => clearPerfDiag()}>Borrar</Button>
+        </div>
+        <pre
+          data-testid="perf-diag-summary"
+          className="mt-3 p-2 rounded bg-muted text-foreground text-[11px] leading-snug whitespace-pre-wrap break-words max-h-[70vh] overflow-auto"
+        >
+          {text}
+        </pre>
       </Card>
     </div>
   );
@@ -192,6 +259,7 @@ const Admin = () => {
     <>
       <AdsTestModeToggle />
       <LightModeToggle />
+      <PerfDiagPanel />
       <AdminDashboard onBack={() => navigate('/')} />
     </>
   );

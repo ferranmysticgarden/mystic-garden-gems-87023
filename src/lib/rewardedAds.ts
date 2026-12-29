@@ -11,7 +11,15 @@
  *   oficial de Google. El resto del mundo usa el bloque real.
  */
 import { Capacitor } from '@capacitor/core';
-import { trackEvent } from '@/lib/trackEvent';
+import { trackEvent as sendTrackEvent } from '@/lib/trackEvent';
+import { diagAdEvent } from '@/lib/perfDiagnostics';
+
+// Mismo registro de siempre; además deja copia local en el diagnóstico de Admin
+// (no hace nada si ese diagnóstico está apagado).
+const trackEvent = (name: string, data?: Record<string, unknown>) => {
+  diagAdEvent(name, data);
+  return sendTrackEvent(name, data);
+};
 
 export const ADMOB_APP_ID = 'ca-app-pub-7198650429290924~9625844937';
 // Interruptor general. true = anuncios apagados (como en el AAB 2105), sin retirar el plugin ni su código.
