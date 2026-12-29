@@ -14,6 +14,8 @@ import { Capacitor } from '@capacitor/core';
 import { trackEvent } from '@/lib/trackEvent';
 
 export const ADMOB_APP_ID = 'ca-app-pub-7198650429290924~9625844937';
+// AAB 2105-A: apagar anuncios sin retirar el plugin ni su código.
+export const ADMOB_DISABLED_FOR_TEST = true;
 const REAL_REWARDED_UNIT = 'ca-app-pub-7198650429290924/4935553828';
 // Bloque de prueba oficial de Google para Rewarded (Android).
 const GOOGLE_TEST_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
@@ -36,6 +38,7 @@ export const setAdsTestMode = (on: boolean) => {
 };
 
 export const isRewardedAdAvailable = (): boolean => {
+  if (ADMOB_DISABLED_FOR_TEST) return false;
   try {
     return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('AdMob');
   } catch {
