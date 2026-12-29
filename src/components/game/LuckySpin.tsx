@@ -7,6 +7,8 @@ import { useMysticSounds } from '@/hooks/useMysticSounds';
 import { backgroundMusic } from '@/hooks/useBackgroundMusic';
 import { usePayment } from '@/hooks/usePayment';
 import { trackEvent } from '@/lib/trackEvent';
+import { toast } from 'sonner';
+import { isRewardedAdAvailable, showRewardedAd, getAdDailyLeft, recordAdDaily } from '@/lib/rewardedAds';
 
 const REWARDS = [
   { gems: 10, color: '#FF6B6B', label: '10 💎' },
@@ -137,10 +139,11 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     }
   }, [playTickSound, playVictorySound]);
 
-  const handleSpin = async () => {
-    if (!canSpin || spinning) return;
+  // fromAd = giro ganado con un vídeo: mismo sorteo y misma entrega, sin mover el reloj del giro gratis diario.
+  const handleSpin = async (fromAd: boolean = false) => {
+    if ((!canSpin && !fromAd) || spinning) return;
 
-    localStorage.setItem(`last-spin-${odId}`, new Date().toISOString());
+    if (!fromAd) localStorage.setItem(`last-spin-${odId}`, new Date().toISOString());
     setCanSpin(false);
     setSpinning(true);
     setReward(null);
@@ -170,8 +173,8 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     setTimeout(async () => {
       const wonReward = REWARDS[randomIndex];
 
-      localStorage.setItem(`last-spin-${odId}`, new Date().toISOString());
-      trackEvent('lucky_spin_result', { rewardIndex: randomIndex, rewardGems: wonReward.gems });
+      if (!fromAd) localStorage.setItem(`last-spin-${odId}`, new Date().toISOString());
+      trackEvent('lucky_spin_result', { rewardIndex: randomIndex, rewardGems: wonReward.gems, ...(fromAd ? { source: 'ad' } : {}) });
       window.dispatchEvent(new CustomEvent('lucky_spin_reward', {
         detail: { gems: wonReward.gems },
       }));
@@ -179,6 +182,36 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
       setReward(wonReward.gems);
       setCanSpin(false);
     }, spinDurationRef.current + 100);
+  };
+
+  // 🎬 Vídeo opcional: un giro extra gratis (máx. 2 al día). No toca la compra de pago.
+  const adAvailable = isRewardedAdAvailable();
+  const [adLoading, setAdLoading] = useState(false);
+  const adBusyRef = useRef(false);
+  const adGrantedRef = useRef<Set<string>>(new Set());
+  const adSpinsLeft = getAdDailyLeft('spin_extra');
+  const handleWatchAdForSpin = async () => {
+    if (adBusyRef.current || spinning || canSpin) return;
+    if (getAdDailyLeft('spin_extra') <= 0) return;
+    adBusyRef.current = true;
+    setAdLoading(true);
+    const attemptId = `spin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    let result: Awaited<ReturnType<typeof showRewardedAd>> = 'unavailable';
+    try {
+      result = await showRewardedAd('spin_extra');
+    } finally {
+      adBusyRef.current = false;
+      setAdLoading(false);
+    }
+    if (result !== 'rewarded') {
+      if (result === 'unavailable') toast.info('Vídeo no disponible ahora. Inténtalo más tarde.');
+      return;
+    }
+    if (adGrantedRef.current.has(attemptId)) return;
+    adGrantedRef.current.add(attemptId);
+    recordAdDaily('spin_extra');
+    trackEvent('ad_reward_granted', { placement: 'spin_extra', attempt_id: attemptId });
+    handleSpin(true);
   };
 
   const handleLocalClose = () => {
@@ -286,16 +319,28 @@ export const LuckySpin = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
         )}
 
         <Button
-          onClick={handleSpin}
-          disabled={!canSpin || spinning}
+          onClick={() => handleSpin()}
+          disabled={!canSpin || spinning || adLoading}
           className="w-full bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-bold py-4 rounded-xl text-lg disabled:opacity-50 transform transition-transform active:scale-95"
         >
           {spinning ? '🎰 GIRANDO...' : reward !== null ? '✓ ¡COMPLETADO!' : '🎰 ¡GIRAR! (GRATIS)'}
         </Button>
 
         {/* Giro Extra de Pago - Solo después de usar el giro gratis */}
-        {!canSpin && reward !== null && (
+        {!canSpin && reward !== null && !adLoading && (
           <ExtraSpinOffer onBuy={handleExtraSpin} />
+        )}
+
+        {/* 🎬 Giro extra por vídeo — opcional, solo cuando ya no queda el giro gratis */}
+        {adAvailable && !canSpin && !spinning && adSpinsLeft > 0 && (
+          <Button
+            onClick={handleWatchAdForSpin}
+            disabled={adLoading}
+            variant="outline"
+            className="w-full mt-3 py-4 font-bold border-2 border-yellow-400/60 bg-white/10 text-yellow-100 hover:bg-white/20 hover:text-yellow-50"
+          >
+            {adLoading ? 'Cargando vídeo...' : `▶️ Ver vídeo: giro extra gratis (quedan ${adSpinsLeft} hoy)`}
+          </Button>
         )}
 
         <p className="text-center text-purple-200 text-sm mt-3">
