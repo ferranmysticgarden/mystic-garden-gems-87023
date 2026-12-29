@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Gift, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 interface ComeBackBannerProps {
   onClaimReward: (gems: number, lives: number) => void;

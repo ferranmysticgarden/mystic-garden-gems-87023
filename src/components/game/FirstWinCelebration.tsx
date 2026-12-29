@@ -3,7 +3,7 @@ import { Star, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 interface FirstWinCelebrationProps {
   levelsCompleted: number;

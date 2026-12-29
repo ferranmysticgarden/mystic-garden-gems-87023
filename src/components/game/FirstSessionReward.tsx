@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Gift, Sparkles, Crown, X } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 interface FirstSessionRewardProps {
   levelJustCompleted: number;

@@ -1,8 +1,11 @@
 import { FloatingParticles } from './FloatingParticles';
 import { FloatingButterflies } from './FloatingButterflies';
 import { FloatingMushrooms } from './FloatingMushrooms';
+import { useLightMode } from '@/lib/lightMode';
 
 export const MysticBackground = () => {
+  // Modo ligero (diagnóstico): se mantiene la imagen de fondo, sin partículas.
+  const light = useLightMode();
   return (
     <>
       {/* Background Image */}
@@ -20,9 +23,13 @@ export const MysticBackground = () => {
       </div>
       
       {/* Visual Effects */}
-      <FloatingParticles />
-      <FloatingButterflies />
-      <FloatingMushrooms />
+      {!light && (
+        <>
+          <FloatingParticles />
+          <FloatingButterflies />
+          <FloatingMushrooms />
+        </>
+      )}
     </>
   );
 };

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Gift, Flame, Check, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDailyStreak, DAILY_REWARDS } from '@/hooks/useDailyStreak';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 interface DailyStreakCalendarProps {
   onClose: () => void;

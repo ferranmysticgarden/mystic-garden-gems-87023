@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Star, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/useLanguage';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 import { VideoRewardButton } from '@/components/game/VideoRewardButton';
 
 interface LevelCompleteCelebrationProps {

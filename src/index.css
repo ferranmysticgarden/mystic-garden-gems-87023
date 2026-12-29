@@ -313,3 +313,59 @@ All colors MUST be HSL.
     animation: none;
   }
 }
+
+/* ───────── Modo ligero (diagnóstico) ─────────
+   Solo actúa con la clase `mg-lite` en <html> (interruptor del panel de Admin,
+   apagado por defecto). Quita lo decorativo; no toca las animaciones del
+   tablero (pop, burst, fade-out, combo) ni los indicadores de carga. */
+html.mg-lite .animate-pulse,
+html.mg-lite .animate-bounce,
+html.mg-lite .animate-ping,
+html.mg-lite .animate-shimmer,
+html.mg-lite .animate-pulse-slow,
+html.mg-lite .animate-luna-float,
+html.mg-lite .animate-float-particle,
+html.mg-lite .animate-float-butterfly,
+html.mg-lite .animate-pulse-glow,
+html.mg-lite .animate-spin-slow,
+html.mg-lite .animate-spin-fast,
+html.mg-lite .animate-bounce-subtle,
+html.mg-lite .animate-shine,
+html.mg-lite .animate-float,
+html.mg-lite .video-reward-button,
+html.mg-lite [style*="infinite"],
+html.mg-lite .animate-spin:not([class*="lucide-loader"]):not(.rounded-full) {
+  animation: none !important;
+}
+
+html.mg-lite *,
+html.mg-lite *::before,
+html.mg-lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+  --tw-shadow: 0 0 #0000 !important;
+  --tw-shadow-colored: 0 0 #0000 !important;
+}
+
+html.mg-lite .shadow-glow,
+html.mg-lite .shadow-gold,
+html.mg-lite .shadow-card,
+html.mg-lite div[style*="box-shadow"] {
+  box-shadow: none !important;
+}
+
+html.mg-lite [class*="drop-shadow"],
+html.mg-lite [style*="drop-shadow"] {
+  filter: none !important;
+}
+
+/* Halos desenfocados puramente decorativos (detrás de tarjetas y nodos). */
+html.mg-lite [class~="blur-sm"],
+html.mg-lite [class~="blur-md"],
+html.mg-lite [class~="blur-lg"],
+html.mg-lite [class~="blur-xl"],
+html.mg-lite [class~="blur-2xl"],
+html.mg-lite [class~="blur-3xl"] {
+  display: none !important;
+}

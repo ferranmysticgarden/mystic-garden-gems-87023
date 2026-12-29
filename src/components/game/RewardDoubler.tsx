@@ -3,7 +3,7 @@ import { Gift, Sparkles, Timer } from 'lucide-react';
 import { PremiumButton } from '@/components/ui/PremiumButton';
 import { usePayment } from '@/hooks/usePayment';
 import { trackEvent } from '@/lib/trackEvent';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 interface RewardDoublerProps {
   baseGems: number;

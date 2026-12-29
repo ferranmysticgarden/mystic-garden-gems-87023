@@ -10,7 +10,7 @@ import { DiscountPrice } from '@/components/offers/DiscountPrice';
 import { PhotoTilesPreview } from '@/components/offers/PhotoTilesPreview';
 import { SocialProofBadge, getStableBuyersCount } from '@/components/offers/SocialProofBadge';
 import { markOfferDismissed, isOfferOnCooldown } from '@/utils/offerCooldown';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 
 const OFFER_ID = 'starter_pack';
 const TIMER_SECONDS = 300;

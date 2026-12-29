@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { setLightMode, useLightMode } from '@/lib/lightMode';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
@@ -51,6 +52,34 @@ const AdsTestModeToggle = () => {
               : 'Anuncios encendidos, pero no disponibles aquí (web o versión sin AdMob).'}
           {' '}El ajuste vale desde el siguiente vídeo, sin reiniciar.
         </p>
+      </Card>
+    </div>
+  );
+};
+
+/** Modo ligero (diagnóstico): quita efectos decorativos solo en este dispositivo. Apagado por defecto. */
+const LightModeToggle = () => {
+  const on = useLightMode();
+  return (
+    <div className="px-4 pt-3">
+      <Card className={`p-3 border-2 ${on ? 'border-emerald-500' : 'border-border'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <p className="font-semibold">Modo ligero (diagnóstico): quita efectos decorativos</p>
+            <p
+              data-testid="light-mode-status"
+              className={`text-sm font-bold ${on ? 'text-emerald-500' : 'text-muted-foreground'}`}
+            >
+              {on ? '🟢 ACTIVO' : '⚪ DESACTIVADO'}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Sin partículas, confeti, animaciones continuas, sombras ni desenfoques. Solo en este móvil; se aplica al momento.
+            </p>
+          </div>
+          <Button size="sm" variant={on ? 'default' : 'outline'} onClick={() => setLightMode(!on)}>
+            {on ? 'Desactivar' : 'Activar'}
+          </Button>
+        </div>
       </Card>
     </div>
   );
@@ -162,6 +191,7 @@ const Admin = () => {
   return (
     <>
       <AdsTestModeToggle />
+      <LightModeToggle />
       <AdminDashboard onBack={() => navigate('/')} />
     </>
   );

@@ -32,7 +32,7 @@ import { useMysticSounds } from '@/hooks/useMysticSounds';
 import { backgroundMusic } from '@/hooks/useBackgroundMusic';
 import { usePurchaseGate } from '@/hooks/usePurchaseGate';
 import { useAttemptTracker } from '@/hooks/useAttemptTracker';
-import confetti from 'canvas-confetti';
+import confetti from '@/lib/confetti';
 import { usePendingPurchase } from '@/hooks/usePendingPurchase';
 import { trackEvent } from "@/lib/trackEvent";
 import { Hammer, RefreshCcw, RotateCcw, Gem, Gift } from 'lucide-react';
