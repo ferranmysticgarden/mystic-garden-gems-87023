@@ -19,6 +19,14 @@
       android:name="com.google.android.gms.ads.APPLICATION_ID"
       android:value="ca-app-pub-7198650429290924~9625844937" />
 
+    <!-- Google Mobile Ads: inicializacion y carga de anuncios fuera del hilo principal -->
+    <meta-data
+      android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+      android:value="true" />
+    <meta-data
+      android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+      android:value="true" />
+
     <activity
       android:name="com.mysticgarden.game.MainActivity"
       android:exported="true"
