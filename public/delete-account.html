@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminación de la cuenta y los datos - Mystic Garden Pro</title>
+</head>
+<body>
+    <h1>Eliminación de la cuenta y los datos – Mystic Garden Pro</h1>
+    <p><strong>Aplicación:</strong> Mystic Garden Pro</p>
+    <p><strong>Desarrollador:</strong> Ferran Canamases</p>
+    <p><strong>Correo de contacto:</strong> <a href="mailto:ferran.mysticgarden@gmail.com">ferran.mysticgarden@gmail.com</a></p>
+
+    <h2>1. Cómo solicitar la eliminación</h2>
+    <ol>
+        <li>Envía un correo a <a href="mailto:ferran.mysticgarden@gmail.com">ferran.mysticgarden@gmail.com</a> <strong>desde la dirección con la que registraste la cuenta</strong>. Si accedes con Google, utiliza el correo asociado a ese método de acceso o indica expresamente que utilizas Google.</li>
+        <li>Usa como asunto: <strong>Eliminar cuenta Mystic Garden Pro</strong>.</li>
+        <li>Indica si quieres eliminar la <strong>cuenta completa</strong> o solo algunos datos. Si pides una eliminación parcial, especifica qué datos quieres eliminar.</li>
+        <li>Confirmaremos tu identidad respondiendo a ese mismo correo. La eliminación se completará en un plazo máximo de <strong>30 días desde esa confirmación</strong>.</li>
+    </ol>
+
+    <h2>2. Datos eliminados al eliminar la cuenta</h2>
+    <p>Al eliminar el usuario de autenticación, la configuración de la base de datos elimina en cascada las filas vinculadas a esa cuenta en las siguientes categorías:</p>
+    <ul>
+        <li><strong>Perfil:</strong> correo del perfil, nombre visible e identificador de la cuenta (<code>profiles</code>).</li>
+        <li><strong>Progreso del juego:</strong> nivel actual, niveles completados, estrellas, gemas, vidas, potenciadores, rachas y fechas asociadas (<code>game_progress</code>, mediante <code>profiles</code>).</li>
+        <li><strong>Logros</strong> (<code>achievements</code>).</li>
+        <li><strong>Hucha</strong> y su progreso asociado (<code>piggy_bank</code>).</li>
+        <li><strong>Pase de temporada</strong>, progreso y recompensas reclamadas (<code>season_passes</code>).</li>
+        <li><strong>Compras o derechos de contenido asociados a la cuenta</strong> (<code>user_purchases</code>). Esto no elimina los registros que Google Play o Stripe mantengan por su parte.</li>
+        <li><strong>Temas desbloqueados</strong> (<code>user_themes</code>).</li>
+        <li><strong>Código y relaciones de referidos</strong> (<code>referral_codes</code> y <code>referrals</code>).</li>
+        <li><strong>Roles de usuario</strong> (<code>user_roles</code>).</li>
+    </ul>
+    <p>Estas cascadas se refieren a las filas asociadas a la cuenta; no a las filas de invitado identificadas únicamente por una sesión de invitado.</p>
+
+    <h2>3. Datos que no se eliminan automáticamente por esa cascada</h2>
+    <ul>
+        <li><strong>Pedidos de productos:</strong> pueden incluir nombre, correo, teléfono, dirección de envío, ciudad, código postal, país, producto, importe y referencias de pago (<code>product_orders</code>). Su relación con el usuario no declara <code>ON DELETE CASCADE</code>; por tanto, no se borran automáticamente al eliminar el usuario y pueden requerir una gestión separada.</li>
+        <li><strong>Registros técnicos de procesamiento de pagos:</strong> incluyen el identificador de usuario, el producto, la fecha de procesamiento y, cuando existe, la referencia de sesión de pago (<code>processed_webhook_events</code>). Esta tabla no tiene una clave foránea que los elimine en cascada.</li>
+        <li><strong>Eventos de analítica:</strong> incluyen el nombre del evento, sus datos, la plataforma, el identificador de dispositivo y la fecha (<code>app_events</code>). La tabla no tiene una columna <code>user_id</code> ni una relación de borrado con la cuenta. No obstante, algunos eventos de compra guardan <code>userId</code> dentro de <code>event_data</code>; por eso no se afirma que todos los eventos sean anónimos o estén desvinculados de la cuenta.</li>
+    </ul>
+    <p><strong>Periodos de conservación adicionales:</strong> no se indica un plazo para los tres tipos de registros anteriores porque no hay un periodo verificado en la configuración técnica revisada. Puedes solicitar expresamente su revisión y eliminación en el mismo correo.</p>
+
+    <h2>4. Compras en Google Play y Stripe</h2>
+    <p>Las compras realizadas con Google Play o Stripe también constan en esos servicios. Google Play y Stripe aplican sus propias políticas de privacidad y conservación; la eliminación de la cuenta de Mystic Garden Pro no elimina por sí sola los registros que esos servicios mantengan.</p>
+
+    <h2>5. Si juegas como invitado</h2>
+    <p>El modo invitado no crea una cuenta de acceso. Puedes borrar los datos locales desinstalando la aplicación o borrando sus datos desde los ajustes del dispositivo. Si quieres solicitar la revisión de registros de invitado que puedan estar guardados en el backend, escribe al correo de contacto e indica que jugaste como invitado.</p>
+
+    <p>Para más información sobre el tratamiento de datos, consulta la <a href="/privacy-policy.html">política de privacidad</a>.</p>
+</body>
+</html>
