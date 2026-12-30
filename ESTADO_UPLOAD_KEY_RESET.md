@@ -2,7 +2,7 @@
 
 > **Última actualización:** 24 diciembre 2025  
 > **SHA-1 VERIFICADO:** ✅ `37:62:75:43:D5:7F:0E:BE:AE:F1:78:D6:79:6C:D2:DF:52:36:C3:09`  
-> **Contraseña keystore:** `mystic123`
+> **Contraseña keystore: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 
 ---
 
@@ -30,7 +30,7 @@
 - **SHA-1:** `37:62:75:43:D5:7F:0E:BE:AE:F1:78:D6:79:6C:D2:DF:52:36:C3:09`
 - **Archivo:** `android/app/mystic-garden-release-key.keystore`
 - **Alias:** `mystic-garden`
-- **Contraseña:** *(el usuario la sabe - NO guardar aquí)*
+- **Contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 - **Certificado exportado:** `android/app/upload_certificate.pem`
 
 ---
@@ -68,7 +68,7 @@ Guardar y cerrar notepad.
 cd C:\Users\PC\mystic-garden-gems-87023
 build-android-aab.cmd
 ```
-- Usar contraseña: `mystic123`
+- Usar contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 - El script pedirá: storePassword y keyPassword (son la misma)
 
 ### Paso 9: Subir AAB a Google Play

@@ -17,7 +17,7 @@ keytool -genkey -v -keystore android/app/my-upload-key.keystore -alias my-key-al
 ```
 
 **Datos para rellenar:**
-- Password del keystore: `mysticgarden2024` (anótalo)
+- Password del keystore: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 - First and last name: `Evoluxe Studios`
 - Organizational unit: `Games`
 - Organization: `Evoluxe`
@@ -28,8 +28,8 @@ keytool -genkey -v -keystore android/app/my-upload-key.keystore -alias my-key-al
 ## PASO 3: Actualizar key.properties
 Abre `android/key.properties` y asegúrate que tenga:
 ```
-storePassword=mysticgarden2024
-keyPassword=mysticgarden2024
+storePassword= [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
+keyPassword= [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 keyAlias=my-key-alias
 storeFile=my-upload-key.keystore
 ```

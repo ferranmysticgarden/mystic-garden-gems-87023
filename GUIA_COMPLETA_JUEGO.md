@@ -26,11 +26,11 @@
 ```
 📁 Keystore Principal: D:\keys_upload_new\mystic-upload-key.jks
    - Alias: mystic-garden
-   - Contraseña: mystic2026
+   - Contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 
 📁 Keystore Backup: D:\BACKUP_MYSTIC_GARDEN_20260114\android\app\mystic-garden-release-key.keystore
    - Alias: mystic-garden
-   - Contraseña: mystic123
+   - Contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 ```
 
 ### Proyecto Local
@@ -44,7 +44,7 @@
 cd /d "D:\mystic-garden-gems-87023"
 git pull origin main
 .\build-android-aab.cmd
-REM Contraseña: mystic2026
+REM Contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 ```
 
 ---

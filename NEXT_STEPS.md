@@ -113,8 +113,8 @@ When you edit code in Lovable, the mobile app updates automatically!
 
 2. Create `android/key.properties`:
    ```properties
-   storePassword=YOUR_PASSWORD
-   keyPassword=YOUR_PASSWORD
+   storePassword= [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
+   keyPassword= [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
    keyAlias=mysticgarden
    storeFile=../mystic-garden.keystore
    ```

@@ -94,9 +94,9 @@ git pull origin main
 build-android-aab.cmd
 ```
 
-Cuando pregunte contraseñas:
-- **Contraseña keystore:** `mystic123`
-- **Contraseña key:** `mystic123`
+Cuando pregunte contraseñas: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
+- **Contraseña keystore: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
+- **Contraseña key: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 
 ### Opción 2: Pasos Manuales
 

@@ -25,14 +25,14 @@
 ```
 📂 Ruta:     D:\keys_upload_new\mystic-upload-key.jks
 🔑 Alias:    mystic-garden
-🔒 Password: mystic2026
+🔒 Password: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 ```
 
 ### Keystore Backup (por si acaso)
 ```
 📂 Ruta:     D:\BACKUP_MYSTIC_GARDEN_20260114\android\app\mystic-garden-release-key.keystore
 🔑 Alias:    mystic-garden
-🔒 Password: mystic123
+🔒 Password: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 ```
 
 ---
@@ -220,7 +220,7 @@ D:\mystic-garden-gems-87023\              ← PROYECTO PRINCIPAL
 cd /d "D:\mystic-garden-gems-87023" && git pull && build-android-aab.cmd
 ```
 
-**Cuando pida contraseña:** `mystic2026`
+**Cuando pida contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 
 **AAB generado en:** `android\app\build\outputs\bundle\release\app-release.aab`
 
@@ -297,7 +297,7 @@ cd /d "D:\mystic-garden-gems-87023" && git pull && build-android-aab.cmd
 
 - [ ] `git pull` para tener última versión
 - [ ] Ejecutar `build-android-aab.cmd`
-- [ ] Password: `mystic2026`
+- [ ] Password: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 - [ ] Verificar versión correcta en output
 - [ ] Subir AAB a Play Console
 - [ ] Escribir notas de versión

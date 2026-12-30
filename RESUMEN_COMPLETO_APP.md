@@ -97,8 +97,8 @@ build-android-aab.cmd
 
 ### Paso 4: Cuando pida contraseñas
 ```
-Contraseña keystore: mystic123
-Contraseña key: mystic123
+Contraseña keystore: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
+Contraseña key: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 ```
 
 ### Paso 5: Abrir carpeta con el AAB generado
@@ -155,7 +155,7 @@ SHA-1 debe ser: `37:62:75:43:D5:7F:0E:BE:AE:F1:78:D6:79:6C:D2:DF:52:36:C3:09`
 
 - [ ] versionCode es mayor al anterior (actual: 711)
 - [ ] Keystore correcto (`mystic-garden-release-key.keystore`)
-- [ ] Contraseña: `mystic123`
+- [ ] Contraseña: [credencial eliminada: restablecer con '¿Olvidaste tu contraseña?']
 - [ ] Package: `com.mysticgarden.game`
 - [ ] AAB generado sin errores
 - [ ] AAB firmado (SHA-1: 37:62:75:43...)
