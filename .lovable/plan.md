@@ -1,90 +1,103 @@
-# Plan: piezas especiales (cohete y bomba)
+# Plan: nueva pantalla de inicio (HOME) antes del mapa
 
-Nada se ejecuta hasta el OK de Ferran. Todo lo de abajo está comprobado leyendo el código actual, salvo donde pone NO VERIFICADO.
+Nada se ejecuta hasta el OK de Ferran. El plan de piezas especiales queda aparcado y guardado en las notas del proyecto. Todo lo de abajo está leído en el código actual, salvo donde pone NO VERIFICADO.
 
-## Correcciones a la propuesta (chocan con el código)
+## 1) Cómo está hoy
 
-1. **Hoy el tablero solo guarda el tipo de ficha** ("t1"…"t6") y `findMatches` devuelve casillas sueltas, sin saber si el grupo es de 4, de 5, en línea o en L. Hay que rehacer la detección para que devuelva grupos con forma y dirección.
-2. **"Activar al intercambiar con una vecina" cambia una regla actual:** hoy un intercambio sin match se deshace y no gasta movimiento. Propongo: intercambiar un especial siempre vale y gasta 1 movimiento.
-3. **5 en línea recta no está definido** en la propuesta. Por defecto: 4 en línea = cohete; cualquier grupo de 5 o más (línea, L, T, cruz) = bomba.
-4. **En cascadas no hay "ficha movida":** el especial se crea en el centro del grupo (o en el cruce de la L/T).
-5. **El especial conserva su tipo/color** (necesario para "activarlo dentro de un match" y para que siga mostrando la foto del modo selfie).
-6. **Reacción en cadena no es "combinación":** si un cohete alcanza una bomba, la bomba explota. Lo incluyo (si no, quedaría una bomba borrada sin explotar). Intercambiar dos especiales entre sí activa cada uno por separado, sin efecto extra.
+**Pantallas** (`src/pages/Index.tsx`, una sola variable): `menu` (el mapa, es la inicial), `game`, `levels`, `shop`, `customize`, `howtoplay`.
 
-## 1) Archivos y cambios
+**Botón Atrás de Android** (`useBackButton`): en tienda, niveles y partida vuelve al mapa; en cualquier otra (mapa, y también **personalizar y cómo jugar**) abre la ventana de salir (`ExitConfirmModal`). Lo de personalizar/cómo jugar parece un descuido existente.
 
-| Archivo | Cambio |
-|---|---|
-| `src/lib/boardSpecials.ts` (nuevo) | Lógica pura: codificar especial en la casilla (`t3` normal, `t3:h` cohete fila, `t3:v` cohete columna, `t3:b` bomba), `baseType()`, detección de grupos con forma, cálculo de casillas que limpia cada especial y cadena con límite. Con pruebas unitarias. |
-| `src/config/featureFlags.ts` | `specialPieces: false` (apagado por defecto). |
-| `src/components/Board.tsx` | Usar `baseType()` en todas las comparaciones (`findMatches`, `wouldCreateMatch`, `hasValidMoves`, `computeBiggestGroup`, ficha objetivo). `swapTiles`: crear especial en la ficha movida; intercambio con especial siempre válido. `removeMatches`: expandir casillas por especiales activados, dejar el nuevo especial sin borrar, y enviar a `onMatch` solo tipos base (así los objetivos de recolección cuentan igual). Relleno: el "copiar la ficha de abajo" de la ayuda adaptativa debe copiar solo el tipo base (si no, duplicaría especiales). Martillo sobre especial: lo activa. Cambio de ficha sobre especial: cambia el color y conserva el especial. Con el interruptor apagado, el camino es idéntico al actual. |
-| `src/components/Tile.tsx` | Dibujar la marca del especial encima de la ficha (emoji, foto selfie o imagen de tema): no cambia qué se muestra debajo. |
-| `src/index.css` | 2-3 clases para borde y marca del especial; sin filtros ni sombras. |
-| `src/components/GameScreen.tsx` | Mínimo: un aviso opcional `onSpecialCreated` para el tip y los eventos `trackEvent`. **Puntuación sin tocar** (ver riesgos). |
-| `src/components/game/SpecialPieceTip.tsx` (nuevo) | Aviso corto la primera vez de cada pieza, copiando el patrón de `FirstBigComboBanner` (una vez, guardado en el móvil). |
-| `src/locales/es.json`, `en.json`, `pt.json` | Textos del aviso. |
-| `src/pages/Admin.tsx` | Interruptor "Piezas especiales (prueba)" solo para este dispositivo. |
+**Pantalla del mapa hoy, de arriba abajo:** nombre de usuario o "Invitado" + "Guardar"; sonido y música; Ajustes; puerta de salir → vidas y gemas (`GameHeader`, las gemas abren la tienda) → hucha (solo con 5+ niveles) → banner de evento → promoción "Pon tus fotos" → mapa de nodos (con el hada Luna junto al nivel actual) → "Cómo jugar" y "Google" (invitado) o "Tienda" (con cuenta) → rango del jugador (5+ niveles).
+Flotando: columna lateral derecha (pase, racha, misiones, cofre, tienda) y botón de vídeo +10 gemas, ambos solo con 5+ niveles; esquinas ocultas de admin.
+Ventanas automáticas (ruleta, calendario de racha, regalo de primera sesión, ofertas): varias solo saltan si la pantalla es `menu`.
 
-Deshacer, baraje y temas no necesitan cambios: el especial viaja dentro de la casilla, así que el historial de deshacer y el baraje lo conservan solos.
+**No existe hoy un botón JUGAR:** hay una función `handlePlayClick` preparada (entra al nivel actual o abre "sin vidas") que no usa ningún botón. Se entra tocando un nodo.
 
-## 2) Riesgos y casos límite
+**Ajustes que existen** (`SettingsModal`): idioma (es/en/pt), sonido y música, notificaciones, invitar amigos. Cuenta/cerrar sesión dentro de Ajustes: no hay; qué ofrece exactamente la ventana de salir: NO VERIFICADO.
 
-- **Puntuación / dificultad (el más importante):** sin tocar la fórmula, cada activación puntúa como un match más (cohete limpia 8 fichas → tramo actual de "6 o más" = 300 puntos; bomba 9 → 300), multiplicado por la cascada. Los niveles de puntos y de recolección serán más fáciles sin cambiar `levels.ts`. En niveles 31-50 habrá menos derrotas → menos ofertas de rescate y menos vídeos de +5. Alternativa: puntuar la limpieza como match de 4 (80). Decisión de Ferran.
-- **Último movimiento:** hoy el movimiento se descuenta antes de que lleguen los puntos y, al terminar la partida, el tablero se bloquea y la cascada se corta. Un cohete en el último movimiento podría no contar entero. Cómo lo resuelve exactamente el arreglo "BUG 2" existente: NO VERIFICADO; se prueba en el commit A antes de seguir.
-- **Victoria con movimientos sobrantes:** la victoria salta en cuanto se alcanza el objetivo y corta la cascada; los especiales que queden en el tablero no se activan. Interacción con la secuencia final de movimientos sobrantes (`SugarCrushSequence`): NO VERIFICADO.
-- **Creado y destruido en la misma jugada:** la casilla del nuevo especial se excluye del borrado de ese paso; si un especial activado la alcanza en el mismo paso, tampoco se borra.
-- **Cadenas:** lista de visitados + tope fijo para que no haya bucles.
-- **Fila superior / bordes:** la bomba en esquina limpia menos casillas (4 o 6); la caída actual rellena bien columnas enteras.
-- **Deshacer:** hoy solo devuelve el tablero; NO devuelve puntos, fichas recogidas ni movimientos. Con especiales se podría activar un cohete, deshacer y repetirlo. Ya pasa hoy con matches normales, pero se nota más. No lo cambio sin OK.
-- **Baraje:** con un especial en el tablero siempre hay jugada válida, así que no barajará; si baraja, los especiales se mueven de sitio pero no se pierden.
-- **Partida a medias:** lo que se guarda al abrir una compra es nivel, movimientos, puntos y fichas recogidas; el tablero NO se guarda. Si la partida se restaura tras un pago, los especiales del tablero se pierden. No toco ese guardado (es de pagos).
-- **Tutorial del nivel 1 y tableros fijos de niveles 1-3:** no se tocan; en el nivel 2 hay 27 fichas iguales, así que saldrán especiales muy pronto (bueno para el objetivo). Que el tutorial guiado no se rompa si aparece un especial: se prueba.
-- **Modo ligero:** apaga pulsos, animaciones infinitas y sombras. La marca del especial será fija (borde + icono), sin depender de nada de eso.
-- **Rendimiento:** ninguna capa nueva a pantalla completa; la limpieza reutiliza la animación "pop" que ya tienen las fichas. Fila/columna entera = hasta 8-15 fichas animadas a la vez más sus partículas actuales; en modo ligero las partículas ya se quitan. Comportamiento en el Doogee: NO VERIFICADO hasta probar.
+## 2) Propuesta de HOME (390×844, sin scroll)
 
-## 3) Aspecto
+```text
+[Invitado · Guardar]      [🔊][🎵][⚙️]
+        ❤️ vidas      💎 gemas
+   Logo "Mystic Garden"  +  hada Luna
+      "¡Hola! Vamos por el nivel 7"
 
-- Cohete: la ficha de siempre con borde dorado fijo y una flecha doble pequeña en una esquina (↔ limpia fila, ↕ limpia columna).
-- Bomba: borde rojo-anaranjado fijo y 💥 pequeño en una esquina.
-- La foto/emoji/imagen de tema sigue viéndose entera debajo (importante para el modo selfie).
-- Al activarse: solo el "pop" existente en las fichas afectadas y la vibración ya existente. Sin destellos, sin imágenes nuevas, sin filtros.
+        [      ▶  JUGAR      ]
+          Nivel 7 · Jardín Encantado
 
-## 4) Commits (todos con el interruptor apagado hasta el final)
+   [🗺️ Niveles]        [📸 Tus fotos]
+   [❓ Cómo se juega]  [🛍️ Tienda]
+            (margen inferior seguro)
+```
 
-- **A — Base + cohete (lógica).** `boardSpecials.ts`, pruebas unitarias, cambios de `Board.tsx`, flag apagado. Marca provisional mínima para poder verlo. Prueba 390×844: con el flag apagado el juego se comporta igual que hoy; encendido, 4 en línea crea cohete, se activa por match y por intercambio, y limpia fila/columna; recolección cuenta bien.
-- **B — Bomba + cadenas.** Grupos de 5+, 3×3, cadena cohete→bomba, martillo y cambio de ficha sobre especiales. Prueba: L, T, esquinas, cadena, deshacer, baraje.
-- **C — Aspecto.** Marca definitiva en `Tile.tsx` + CSS. Prueba: emoji, foto selfie, tema con imágenes y modo ligero; captura de cada uno.
-- **D — Aviso de ayuda + interruptor en Admin + eventos.** Prueba: el aviso sale una sola vez por pieza; el interruptor enciende/apaga en ese dispositivo.
-- **E — Encender para todos** (una línea), solo tras el OK de Ferran después de probar. Requiere AAB nuevo.
+- **En HOME:** cabecera, vidas/gemas, logo, Luna con saludo, JUGAR, 4 accesos, Ajustes arriba.
+- **Se quedan en el mapa:** nodos, hucha, banner de evento, columna lateral, botón de vídeo +10 gemas, rango, botón Google. Así HOME queda limpia y no cambia nada de anuncios ni ofertas.
+- **JUGAR:** usa la función existente. 0 niveles → nivel 1 directo. Con progreso → entra directo al nivel actual (no hay hoy "ficha de nivel" previa; no la invento). Sin vidas → la ventana "sin vidas" de siempre.
+- **Niveles** → el mapa actual. **Cómo se juega** → pantalla actual. **Tienda** → tienda actual (con su bloqueo actual si lo hay). **Tus fotos** → personalizar. **Ajustes** → ventana actual.
+- **Atrás:** desde el mapa → HOME; desde HOME → ventana de salir. Propongo además que personalizar y cómo jugar vuelvan a HOME (hoy abren "salir"); solo con OK.
 
-Cada commit: hash, archivos, restauración exacta y estado en origin/main.
+**Decisión técnica clave:** HOME no será una pantalla nueva en la lista, sino una "vista" dentro de `menu` (HOME o mapa). Así todo lo que hoy depende de "estar en el menú" (racha, ruleta, regalo de primera sesión, ofertas, música) sigue funcionando igual.
 
-## 5) Créditos (rango, basado en lo que han costado las tareas recientes de este chat: 2-9 por encargo)
+## 3) Gráficos y personaje
+
+**Ya tenemos:** hada Luna en 5 poses (`public/luna/`: saludando 200 KB, volando 166 KB, señalando 206 KB, triste 264 KB, grande 560 KB); fondo del bosque (`public/mystic-forest-bg.jpg`, 171 KB) y el fondo animado común de la app; icono de la app (20 KB); iconos de línea ya usados en todo el juego. Si el fondo común usa esa imagen del bosque: NO VERIFICADO.
+**Usaría:** Luna "saludando" (ya existe, no la grande), el fondo que ya hay, y el título con texto + degradado (sin imagen).
+**Nuevo opcional:** un logotipo dibujado. Se puede generar y comprimir a menos de 80 KB; no es necesario para la primera versión.
+**Rendimiento:** una sola imagen nueva en pantalla, sin capas a pantalla completa, sin sombras ni filtros nuevos, pulso del botón solo con `transform` y apagado en modo ligero. Comportamiento real en el Doogee: NO VERIFICADO hasta el AAB.
+**Saludo de Luna:** una burbuja fija junto a ella (no ventana emergente), con 3-4 frases según situación (primera vez, con progreso, sin vidas, racha por reclamar), en es/en/pt.
+
+## 4) Mundos/islas (solo propuesta, fase posterior)
+
+Hoy: `src/data/worlds.ts` define 4 mundos (1-15 Jardín Encantado, 16-30 Bosque Místico, 31-45 Cielo Estelar, 46+ Reino Dorado). `levels.ts` tiene 50 niveles normales y 5 bonus (ids 110, …). El mapa dibuja un nodo por cada entrada (55) numerados 1-55, así que los nodos 51-55 no son niveles reales. Hay temas que se desbloquean en los niveles 65, 80 y 100, inalcanzables.
+Propuesta: pantalla con 4 tarjetas-isla (emoji, nombre, progreso "7/15", candado), y al tocar una, solo sus niveles; Luna explica cada mundo.
+Riesgos: toca el mapa (zona delicada: ya hubo un fallo de niveles que se rebloqueaban); los bonus y los nodos 51-55 hay que resolverlos antes; el Reino Dorado solo tiene 5 niveles; cambia qué ve el jugador al terminar un mundo.
+
+## 5) Commits
+
+- **A — Esqueleto + interruptor.** HOME mínima dentro de `menu`, apagada por defecto; interruptor en Admin "Nueva pantalla de inicio (prueba)" solo en ese dispositivo. Prueba: apagado = todo idéntico a hoy; encendido = se ve HOME.
+- **B — JUGAR y navegación.** JUGAR (nuevo, con progreso, sin vidas), los 4 accesos, Ajustes, Atrás. Prueba de cada camino, incluida vuelta tras ganar/perder/abandonar.
+- **C — Aspecto.** Disposición definitiva, botón grande, margen inferior seguro. Capturas 390×844 normal y modo ligero.
+- **D — Luna y textos** es/en/pt. Prueba de cada frase y en los 3 idiomas.
+- **E — Activar para todos** (una línea), tras OK. Requiere AAB nuevo (es pantalla de arranque).
+
+Archivos previstos: `Index.tsx`, `src/components/menu/HomeScreen.tsx` (nuevo), `featureFlags.ts`, `Admin.tsx`, `index.css`, `src/locales/*.json`. Cada commit: hash, archivos, restauración y estado en origin/main.
+
+## 6) Créditos (según lo que han costado los últimos encargos de este chat: 2-9 cada uno)
 
 | Commit | Estimación |
 |---|---|
-| A | 8-14 |
-| B | 5-9 |
-| C | 3-6 |
-| D | 4-7 |
+| A | 4-7 |
+| B | 4-8 |
+| C | 4-8 |
+| D | 3-6 |
 | E | 1-2 |
-| **Total** | **21-38** |
+| **Total** | **16-31** |
 
-Puede costar más si: el último movimiento/victoria se comporta mal con cascadas largas (A); el tutorial del nivel 1 se rompe; Ferran pide ajustar la puntuación o el aspecto tras verlo; hay que arreglar el "deshacer" que no devuelve puntos. Cada ronda de ajuste: 2-5 más.
+Puede costar más: `Index.tsx` es muy grande (1.685 líneas) y con muchas ventanas automáticas; si alguna se cruza con HOME hay que ajustar (2-4 por caso). Rondas de retoque visual: 2-4 cada una. Logotipo generado: 2-3.
 
-## 6) Cómo probar sin AAB
+## 7) Cómo probar sin AAB
 
-1. Vista previa de Lovable (o la web publicada) en el móvil o el PC.
-2. Abrir Admin → activar "Piezas especiales (prueba)" → jugar niveles 1-5 y uno de 31-50.
-3. Probar también con foto selfie puesta y con "Forzar modo ligero".
-4. Solo si convence: commit E y AAB. La web no dice cómo irá en el Doogee con anuncios; eso solo lo dirá el AAB.
+Vista previa de Lovable o web publicada → Admin → activar "Nueva pantalla de inicio (prueba)" → probar como jugador nuevo (borrando datos del navegador) y con progreso, con y sin "Forzar modo ligero". El margen inferior real y el rendimiento en el Doogee solo los dirá el AAB.
 
-## 7) No se toca
+## 8) Riesgos
 
-Billing, pagos, precios, productos, Cloud, funciones de servidor, tablas, scripts de compilación, `android/`, anuncios, `levels.ts`, estrellas, temas, mapa, guardado de compra pendiente, fórmula de puntos (salvo decisión de Ferran).
+- **Atrás:** hoy "volver al menú" es volver al mapa; hay que decidir en cada vuelta (ganar, perder, abandonar, cerrar tienda) si se va a HOME o al mapa. Propuesta: tras partida → mapa (como hoy); arranque y Atrás desde el mapa → HOME.
+- **Login con Google / enlaces de entrada:** `useDeepLinks` solo cierra el navegador y crea la sesión, no cambia de pantalla; al volver se verá HOME. Vuelta de un pago con Stripe: entra directo a la partida, no pasa por HOME (no se toca).
+- **Tutorial inicial:** existe una ventana de bienvenida (`Tutorial`) que salta la primera vez sobre el menú; saldría encima de HOME. Hay que decidir si se mantiene, o si la sustituye el saludo de Luna (propongo mantenerla en la prueba y decidir al verla). Tutorial guiado del nivel 1: no se toca.
+- **Racha, ruleta, regalo de primera sesión, ofertas:** seguirán saltando igual, ahora posiblemente sobre HOME. Los nuevos (<5 niveles) ya no las ven.
+- **Vídeo +10 gemas del menú:** se queda en el mapa; quien solo use JUGAR lo verá menos. Sin cambios de lógica.
+- **Pantallas de derrota:** dentro de la partida, no se tocan.
+- **Un toque más para ver el mapa** para jugadores antiguos.
+- **Arranque:** al ser la primera pantalla, cualquier fallo afecta a todos → apagado por defecto y AAB propio.
+
+## 9) No se toca
+
+Billing, pagos, precios, productos, Cloud, funciones de servidor, tablas, scripts de compilación, `android/`, lógica de anuncios, niveles, estrellas, temas, el mapa actual por dentro, partida y derrota.
 
 ## Decisiones que necesito de Ferran
 
-1. 5 en línea recta: ¿bomba (propuesto) o cohete?
-2. Puntos de una activación: ¿como match grande (300, más fácil) o como match de 4 (80)?
-3. ¿Dejo "deshacer" como está (devuelve tablero, no puntos)?
+1. JUGAR con progreso: ¿entrar directo al nivel actual (propuesto)?
+2. Al terminar una partida: ¿volver al mapa (propuesto) o a HOME?
+3. ¿Arreglo que Atrás en personalizar/cómo jugar vuelva en vez de abrir "salir"?
