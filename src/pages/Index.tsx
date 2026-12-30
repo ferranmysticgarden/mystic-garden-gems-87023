@@ -4,6 +4,8 @@ import { Capacitor } from "@capacitor/core";
 import { useBackButton } from "@/hooks/useBackButton";
 import { HomeScreen } from "@/components/menu/HomeScreen";
 import { isHomeScreenEnabled } from "@/lib/homeScreenFlag";
+import { resolveBackAction } from "@/lib/homeNavigation";
+import { getWorldForLevel } from "@/data/worlds";
 import { useGameState } from "@/hooks/useGameState";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAuth } from "@/hooks/useAuth";
@@ -141,6 +143,10 @@ const Index = () => {
   const [homeEnabled] = useState(() => isHomeScreenEnabled());
   const [menuView, setMenuView] = useState<"home" | "map">(() => (isHomeScreenEnabled() ? "home" : "map"));
   const showHome = homeEnabled && menuView === "home";
+  // Al terminar o abandonar una partida se vuelve al MAPA, como siempre.
+  useEffect(() => {
+    if (screen === "game") setMenuView("map");
+  }, [screen]);
   const [recentUnlockedTheme, setRecentUnlockedTheme] = useState<ThemeId | null>(null);
 
   // Sync music volume with screen changes
@@ -429,13 +435,18 @@ const Index = () => {
   // Android back button: navegación inmediata y salida solo en menú
   useBackButton(
     useCallback(() => {
-      if (screen === "shop" || screen === "levels" || screen === "game") {
+      const action = resolveBackAction(screen, menuView, homeEnabled);
+      if (action === "to_menu") {
         setScreen("menu");
+        return false;
+      }
+      if (action === "to_home") {
+        setMenuView("home");
         return false;
       }
       setShowExitModal(true);
       return false;
-    }, [screen, setScreen]),
+    }, [screen, setScreen, menuView, homeEnabled]),
   );
   // Estado de pago pendiente (para restaurar después de Stripe)
   const { pendingState, paymentSuccess, verifiedProductId, clearPendingState } = usePendingPurchase();
@@ -1123,6 +1134,11 @@ const Index = () => {
   }
   // ¿Es usuario nuevo? (menos de 5 niveles completados)
   const isNewUser = gameState.completedLevels.length < 5;
+  // Nivel al que entra JUGAR: el siguiente nivel normal sin completar (misma regla que el mapa).
+  const nextPlayLevel = Math.min(
+    Math.max(...NORMAL_LEVEL_IDS),
+    Math.max(0, ...gameState.completedLevels.filter((id) => NORMAL_LEVEL_IDS.has(id))) + 1,
+  );
   return (
     <>
     <PurchaseLoadingOverlay />
@@ -1189,9 +1205,35 @@ const Index = () => {
         />
 
         {showHome ? (
-          <HomeScreen onLevels={() => setMenuView("map")} />
+          <HomeScreen
+            nextLevel={nextPlayLevel}
+            worldName={getWorldForLevel(nextPlayLevel).name}
+            onPlay={() => {
+              trackEvent("home_play_clicked", { level: nextPlayLevel, levels_completed: gameState.completedLevels.length });
+              handleSelectLevel(nextPlayLevel);
+            }}
+            onLevels={() => setMenuView("map")}
+            onCustomize={() => setScreen("customize")}
+            onHowToPlay={() => setScreen("howtoplay")}
+            onShop={() => {
+              trackEvent("shop_opened", { source: "home" });
+              setScreen("shop");
+            }}
+          />
         ) : (
           <>
+        {homeEnabled && (
+          <div className="mb-2">
+            <button
+              type="button"
+              data-testid="back-to-home"
+              onClick={() => setMenuView("home")}
+              className="rounded-lg bg-muted/50 px-3 py-2 text-sm font-semibold active:scale-95 transition-transform duration-100"
+            >
+              🏠 {(() => { const v = t("home.back_home"); return v === "home.back_home" ? "Inicio" : v; })()}
+            </button>
+          </div>
+        )}
         {/* Piggy bank (after level 1) */}
         {!isNewUser && (
           <div className="flex justify-end -mt-3 mb-2">
