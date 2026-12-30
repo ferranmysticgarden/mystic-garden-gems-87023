@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { getLightModeReason, setLightMode, useLightMode, useLightModeReason } from '@/lib/lightMode';
 import { clearPerfDiag, getPerfDiagSummary, isPerfDiagAuto, isPerfDiagEnabled, isPerfDiagManual, setPerfDiagEnabled, syncPerfDiagnostics, usePerfDiagVersion } from '@/lib/perfDiagnostics';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
+import { AdsVersionsCard } from '@/components/admin/AdsVersionsCard';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
 const AdsTestModeToggle = () => {
@@ -275,6 +276,7 @@ const Admin = () => {
       <AdsTestModeToggle />
       <LightModeToggle />
       <PerfDiagPanel />
+      <AdsVersionsCard />
       <AdminDashboard onBack={() => navigate('/')} />
     </>
   );

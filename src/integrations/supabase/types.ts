@@ -481,6 +481,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_ads_version_stats: { Args: { p_hours: number }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
