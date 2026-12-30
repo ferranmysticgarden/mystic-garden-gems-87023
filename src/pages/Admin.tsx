@@ -10,6 +10,8 @@ import { getLightModeReason, setLightMode, useLightMode, useLightModeReason } fr
 import { clearPerfDiag, getPerfDiagSummary, isPerfDiagAuto, isPerfDiagEnabled, isPerfDiagManual, setPerfDiagEnabled, syncPerfDiagnostics, usePerfDiagVersion } from '@/lib/perfDiagnostics';
 import { ADMOB_DISABLED_FOR_TEST, isAdsTestMode, isRewardedAdAvailable, setAdsTestMode } from '@/lib/rewardedAds';
 import { AdsVersionsCard } from '@/components/admin/AdsVersionsCard';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
+import { isHomeScreenTestOn, setHomeScreenTest } from '@/lib/homeScreenFlag';
 
 /** Activa anuncios de PRUEBA de Google solo en este dispositivo (para no generar tráfico inválido). */
 const AdsTestModeToggle = () => {
@@ -89,6 +91,44 @@ const LightModeToggle = () => {
           </div>
           <Button size="sm" variant={forced ? 'default' : 'outline'} onClick={() => setLightMode(!forced)}>
             {forced ? 'Dejar de forzar' : 'Forzar'}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+/** Nueva pantalla de inicio: prueba SOLO en este dispositivo. Apagada por defecto. */
+const HomeScreenTestToggle = () => {
+  const [on, setOn] = useState(() => isHomeScreenTestOn());
+  const forAll = FEATURE_FLAGS.homeScreen;
+  return (
+    <div className="px-4 pt-3">
+      <Card className={`p-3 border-2 ${on || forAll ? 'border-emerald-500' : 'border-border'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <p className="font-semibold">Nueva pantalla de inicio (prueba)</p>
+            <p
+              data-testid="home-screen-status"
+              className={`text-sm font-bold ${on || forAll ? 'text-emerald-500' : 'text-muted-foreground'}`}
+            >
+              {forAll
+                ? '🟢 ACTIVA para todos (en el código)'
+                : on
+                ? '🟢 ACTIVA solo en este dispositivo'
+                : '⚪ DESACTIVADA (se ve el mapa al abrir, como siempre)'}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Solo cambia este dispositivo. Al volver al juego verás la pantalla de inicio antes del mapa.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant={on ? 'default' : 'outline'}
+            disabled={forAll}
+            onClick={() => { setHomeScreenTest(!on); setOn(!on); }}
+          >
+            {on ? 'Desactivar' : 'Activar'}
           </Button>
         </div>
       </Card>
@@ -276,6 +316,7 @@ const Admin = () => {
       <AdsTestModeToggle />
       <LightModeToggle />
       <PerfDiagPanel />
+      <HomeScreenTestToggle />
       <AdsVersionsCard />
       <AdminDashboard onBack={() => navigate('/')} />
     </>

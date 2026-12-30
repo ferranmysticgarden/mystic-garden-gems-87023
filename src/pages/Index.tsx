@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react"
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { useBackButton } from "@/hooks/useBackButton";
+import { HomeScreen } from "@/components/menu/HomeScreen";
+import { isHomeScreenEnabled } from "@/lib/homeScreenFlag";
 import { useGameState } from "@/hooks/useGameState";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAuth } from "@/hooks/useAuth";
@@ -134,6 +136,11 @@ const Index = () => {
     user?.id,
   );
   const [screen, setScreenState] = useState<Screen>("menu");
+  // Nueva pantalla de inicio (prueba): es una VISTA dentro de "menu", no una pantalla nueva,
+  // para que todo lo que depende de "estar en el menú" siga funcionando igual.
+  const [homeEnabled] = useState(() => isHomeScreenEnabled());
+  const [menuView, setMenuView] = useState<"home" | "map">(() => (isHomeScreenEnabled() ? "home" : "map"));
+  const showHome = homeEnabled && menuView === "home";
   const [recentUnlockedTheme, setRecentUnlockedTheme] = useState<ThemeId | null>(null);
 
   // Sync music volume with screen changes
@@ -1181,6 +1188,10 @@ const Index = () => {
           }}
         />
 
+        {showHome ? (
+          <HomeScreen onLevels={() => setMenuView("map")} />
+        ) : (
+          <>
         {/* Piggy bank (after level 1) */}
         {!isNewUser && (
           <div className="flex justify-end -mt-3 mb-2">
@@ -1256,6 +1267,9 @@ const Index = () => {
           )}
         </div>
 
+          </>
+        )}
+
         {/* Hidden admin access (tap 5 times) — 72×72 con onClick para fiabilidad en móvil */}
         <button
           type="button"
@@ -1276,7 +1290,7 @@ const Index = () => {
 
       {/* Side icon column (after level 2) */}
       <SideIconsColumn
-        visible={!isNewUser}
+        visible={!isNewUser && !showHome}
         onBattlePass={() => setShowBattlePass(true)}
         onStreak={() => setShowStreakCalendar(true)}
         onMissions={() => setShowDailyMissions(true)}
@@ -1290,7 +1304,7 @@ const Index = () => {
       />
 
       {/* Corner rewarded ad button */}
-      {!isNewUser && (
+      {!isNewUser && !showHome && (
         <WatchAdCornerButton onClick={() => setShowAdModal(true)} />
       )}
 

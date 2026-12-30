@@ -9,4 +9,6 @@ export const FEATURE_FLAGS = {
   screenShake: true,
   fairyLuna: true,
   worldBanners: true,
+  /** Nueva pantalla de inicio (HOME) antes del mapa. APAGADA: solo se enciende para todos con OK expreso. */
+  homeScreen: false,
 } as const;
