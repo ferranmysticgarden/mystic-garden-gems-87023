@@ -2,45 +2,58 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Política de Privacidad - Mystic Garden Pro</title>
 </head>
 <body>
     <h1>Política de Privacidad – Mystic Garden Pro</h1>
-    <p><strong>Última actualización:</strong> 7 de octubre de 2024</p>
+    <p><strong>Última actualización:</strong> 30 de diciembre de 2026</p>
     <p><strong>Desarrollador:</strong> Ferran Canamases</p>
     <p><strong>Correo de contacto:</strong> ferran.mysticgarden@gmail.com</p>
 
     <h2>1. Introducción</h2>
-    <p>Gracias por jugar a <strong>Mystic Garden Pro</strong>. Esta política de privacidad explica qué información recopilamos, cómo la usamos y con quién la compartimos. Al usar la aplicación, aceptas las prácticas descritas aquí.</p>
+    <p>Gracias por jugar a <strong>Mystic Garden Pro</strong>. Esta política explica qué información se trata al usar la aplicación de Android y el sitio web, con qué finalidad y qué servicios intervienen.</p>
 
-    <h2>2. Información que recopilamos</h2>
-    <p>Nuestra aplicación <strong>no recopila ni almacena datos personales directos</strong> (como nombre, email o ubicación). Sin embargo, utilizamos servicios de terceros que pueden recopilar <strong>datos no identificables</strong> para mostrar anuncios y analizar el rendimiento del juego, como:</p>
-    <ul>
-        <li>Identificadores publicitarios del dispositivo (por ejemplo, el ID de publicidad de Android, AAID).</li>
-        <li>Información técnica: modelo de dispositivo, versión de Android, país, idioma y uso general de la app.</li>
-    </ul>
+    <h2>2. Cuenta, progreso y almacenamiento</h2>
+    <p>Puedes jugar como invitado o crear una cuenta. Si te registras con correo y contraseña, se trata tu dirección de correo electrónico, un identificador de usuario y un nombre visible derivado del correo. También puedes iniciar sesión con Google. La cuenta y el progreso asociado se guardan en la infraestructura de Lovable Cloud utilizada por el desarrollador.</p>
+    <p>El progreso guardado puede incluir el nivel actual, los niveles completados, las estrellas, las gemas, las vidas, los potenciadores, las fechas relacionadas con la recarga de vidas y las compras o recompensas asociadas a la cuenta. Sin iniciar sesión, el progreso se guarda localmente en el dispositivo.</p>
+    <p>La aplicación también utiliza almacenamiento local para conservar ajustes, límites de recompensas, preferencias y un identificador aleatorio de dispositivo (<code>device_id</code>) usado para analítica.</p>
 
-    <h2>3. Uso de servicios de terceros</h2>
-    <p>Utilizamos los siguientes servicios:</p>
-    <ul>
-        <li><strong>Google AdMob</strong>: para mostrar anuncios. Google puede usar tu ID de publicidad para personalizar anuncios. Puedes desactivar la publicidad personalizada desde la configuración de tu dispositivo (Ajustes > Google > Anuncios).</li>
-        <li><strong>Google Firebase / Analytics</strong>: para entender cómo los jugadores interactúan con el juego (por ejemplo, niveles completados, tiempo de juego). Estos datos son <strong>anónimos y agregados</strong>.</li>
-    </ul>
-    <p>Estos servicios cumplen con las políticas de privacidad de Google. Puedes consultar más en: <a href="https://policies.google.com/privacy">Política de privacidad de Google</a> y <a href="https://policies.google.com/technologies/partner-sites">Cómo Google usa los datos en apps</a>.</p>
+    <h2>3. Publicidad: Google AdMob</h2>
+    <p>La aplicación de Android utiliza <strong>Google AdMob y el SDK Google Mobile Ads</strong> para ofrecer <strong>vídeos bonificados opcionales</strong>. Solo se solicita un vídeo cuando pulsas expresamente un botón de recompensa; no se muestran estos vídeos automáticamente. Puedes no verlos y seguir jugando.</p>
+    <p>Google puede tratar el ID de publicidad de Android, la dirección IP, interacciones con anuncios, información del dispositivo, identificadores y datos de diagnóstico para publicidad, analítica y prevención del fraude. Consulta la <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">información de datos del SDK de Google Mobile Ads</a>, la <a href="https://policies.google.com/privacy">política de privacidad de Google</a> y <a href="https://policies.google.com/technologies/partner-sites">cómo usa Google los datos de apps y sitios</a>.</p>
+    <p>En los territorios donde corresponda, la aplicación utiliza <strong>Google User Messaging Platform (UMP)</strong> para mostrar el mensaje de consentimiento europeo. Puedes aceptar o rechazar las opciones ofrecidas. Antes de inicializar los anuncios, la aplicación comprueba si el estado del consentimiento permite solicitarlos; si no lo permite, no se carga el vídeo ni se concede su recompensa.</p>
 
-    <h2>4. Publicidad</h2>
-    <p>Esta aplicación muestra anuncios de terceros mediante <strong>Google AdMob</strong>. Los anuncios pueden usar tecnologías como cookies o identificadores de dispositivo para ofrecer contenido relevante. <strong>No vendemos tus datos</strong> a terceros.</p>
+    <h2>4. Analítica y eventos</h2>
+    <h3>Firebase Analytics</h3>
+    <p>Utilizamos <strong>Firebase Analytics</strong>: el plugin nativo <code>@capacitor-firebase/analytics</code> en Android y el SDK web de Firebase en la web. Se registran principalmente eventos de ofertas y compras, como la visualización de una oferta, una compra completada y determinados eventos de los niveles 6 y 10. Según el evento, pueden incluir el nivel, el producto, el precio, la moneda, el progreso o un identificador de transacción.</p>
+    <p>Firebase puede asociar datos a identificadores de instalación de la aplicación. Consulta la <a href="https://firebase.google.com/support/privacy">información de privacidad y seguridad de Firebase</a>.</p>
+
+    <h3>Analítica propia del juego</h3>
+    <p>La aplicación registra eventos en la tabla <code>app_events</code> del backend para medir uso, detectar errores y comprobar el funcionamiento de compras y anuncios. Entre otros, registra sesiones de invitado, pantallas y menús, inicio, finalización o fallo de niveles, uso de potenciadores, ofertas, estados y errores de compra, y solicitudes, cargas, visualizaciones, recompensas, cierres o errores de anuncios.</p>
+    <p>Cada evento puede incluir su nombre y parámetros, la plataforma, un identificador aleatorio de dispositivo, la versión y compilación de la aplicación, el idioma y país configurados en el dispositivo y el país estimado a partir de la IP.</p>
+
+    <h3>Analítica de visitas de Lovable en la web publicada</h3>
+    <p>En la web publicada registramos clics y otras acciones de cada visitante, salvo que el navegador envíe una señal <strong>Global Privacy Control</strong>. Contamos estadísticas básicas de visita de cada visitante: páginas visitadas, tiempo en la página, velocidad de carga y errores. Esta analítica no utiliza cookies ni te identifica.</p>
+    <p>La analítica de Lovable no usa cookies, no guarda nada en el dispositivo del visitante, no conserva direcciones IP y no identifica a los visitantes. Registra las páginas visitadas, el origen de la visita, el país, el navegador, el sistema operativo, el tipo de dispositivo, el tiempo de permanencia, la velocidad de carga, los errores y los clics. Los datos detallados se conservan durante 90 días y los resúmenes diarios durante un año.</p>
+    <p>Lovable recopila estos datos por nosotros. La <a href="https://lovable.dev/privacy">política de privacidad de Lovable</a> explica cómo los trata.</p>
 
     <h2>5. Compras dentro de la aplicación</h2>
-    <p><strong>Mystic Garden Pro no incluye compras integradas.</strong> Todo el contenido del juego es gratuito.</p>
+    <p>La aplicación ofrece contenido digital de pago. En Android, las compras se procesan mediante <strong>Google Play Billing</strong>. En la web, las compras se procesan mediante <strong>Stripe Checkout</strong>, al que se redirige al usuario para completar el pago.</p>
+    <p>La aplicación puede registrar el producto, su precio y moneda, el estado de la compra y las referencias de transacción necesarias para verificarla, evitar duplicados y entregar el contenido. No recibimos ni almacenamos el número completo de tu tarjeta bancaria.</p>
+    <p>Google y Stripe tratan los datos necesarios para sus servicios de pago conforme a sus propias políticas: <a href="https://policies.google.com/privacy">privacidad de Google</a> y <a href="https://stripe.com/privacy">privacidad de Stripe</a>.</p>
 
-    <h2>6. Menores de edad</h2>
-    <p>Esta aplicación <strong>no está dirigida a menores de 13 años</strong>. No recopilamos intencionadamente información de niños. Si crees que un menor ha proporcionado datos sin consentimiento, contáctanos para eliminarlos.</p>
+    <h2>6. Fotos para personalizar las fichas</h2>
+    <p>Si utilizas el modo de personalización, eliges una foto de tu galería. La aplicación la recorta y redimensiona para usarla en una ficha. En Android, la foto procesada se guarda únicamente en el almacenamiento privado de la aplicación; en la web, se guarda en IndexedDB del navegador. <strong>Las fotos no se suben al backend ni a ningún servidor.</strong> Puedes sustituirlas o eliminarlas desde la propia función de personalización.</p>
 
-    <h2>7. Cambios en esta política</h2>
-    <p>Podemos actualizar esta política ocasionalmente. La versión más reciente siempre estará disponible en este enlace.</p>
+    <h2>7. Cookies y tecnologías locales</h2>
+    <p>Nuestro proveedor de alojamiento instala una cookie estrictamente necesaria. Hace que cada página que cargas proceda de la misma versión del sitio. No contiene información sobre ti y caduca en un plazo de 7 días.</p>
+    <p>El juego utiliza además almacenamiento local del navegador o de la aplicación para el progreso, los ajustes, los límites de recompensas, la analítica local de diagnóstico y el identificador aleatorio de dispositivo descritos anteriormente.</p>
 
-    <h2>8. Contacto</h2>
-    <p>Si tienes preguntas, sugerencias o necesitas ayuda sobre tu privacidad, escríbenos a: <a href="mailto:ferran.mysticgarden@gmail.com">ferran.mysticgarden@gmail.com</a></p>
+    <h2>8. Tus derechos y contacto</h2>
+    <p>Puedes escribirnos para solicitar acceso, rectificación o eliminación de tus datos, o para plantear cualquier duda sobre privacidad: <a href="mailto:ferran.mysticgarden@gmail.com">ferran.mysticgarden@gmail.com</a>.</p>
+
+    <h2>9. Cambios en esta política</h2>
+    <p>Podemos actualizar esta política cuando cambien las funciones o los servicios utilizados. La versión más reciente estará disponible en este mismo enlace, con su fecha de actualización.</p>
 </body>
 </html>
