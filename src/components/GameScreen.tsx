@@ -960,6 +960,19 @@ export const GameScreen = ({
     />
   );
 
+  // 🎬 Dónde se pinta el vídeo de +5 movimientos (solo colocación; la condición de cuándo sale no cambia).
+  const canShowMovesVideo = adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall &&
+    (gameOver || showRescueOffer || showDefeatPacksOffer);
+  const defeatOverlayVisible = gameOver && !won && !showCloseDefeatOffer && !showFlashOffer &&
+    !showDefeatPacksOffer && !showBuyMovesOffer && !showLevel6Offer && !showRescueOffer;
+  // El botón se pinta UNA sola vez, embebido arriba en la ventana que está encima
+  // (el rescate puede quedar por delante de los packs); si no hay ninguna, barra flotante.
+  const videoInRescue = canShowMovesVideo && showRescueOffer;
+  const videoInPacks = canShowMovesVideo && !showRescueOffer && showDefeatPacksOffer;
+  const videoInFlash = canShowMovesVideo && !showRescueOffer && !showDefeatPacksOffer && showFlashOffer;
+  const videoInOverlay = canShowMovesVideo && defeatOverlayVisible;
+  const videoInDock = canShowMovesVideo && !videoInRescue && !videoInPacks && !videoInFlash && !videoInOverlay;
+
   const getProgress = () => {
     if (level.objective.type === 'score') {
       return `${score} / ${level.objective.count}`;
@@ -1189,6 +1202,7 @@ export const GameScreen = ({
           <FlashOffer 
             trigger="loss"
             onClose={handleFlashOfferClose}
+            videoReward={videoInFlash ? movesVideoButton : undefined}
           />
         )}
 
@@ -1207,8 +1221,7 @@ export const GameScreen = ({
             progressPercent={progressAtLoss}
             onPurchase={handleDefeatPacksBuy}
             onDismiss={handleDefeatPacksExit}
-            videoReward={adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall &&
-              (gameOver || showRescueOffer || showDefeatPacksOffer) ? movesVideoButton : undefined}
+            videoReward={videoInPacks ? movesVideoButton : undefined}
           />
         )}
 
@@ -1244,6 +1257,8 @@ export const GameScreen = ({
             onBuyWithGems={handleRescueWithGems}
             gemCost={rescuePriceForCurrentLevel}
             rescueCount={rescueCountForLevel}
+            videoReward={videoInRescue ? movesVideoButton : undefined}
+            dismissLocked={adLoading}
           />
         )}
 
@@ -1332,20 +1347,21 @@ export const GameScreen = ({
         )}
 
         {/* 🎬 Vídeo bonificado: +5 movimientos, una vez por intento (solo AAB con AdMob) */}
-        {adAvailable && !adUsedThisAttempt && !won && !showLevel10Paywall && !showDefeatPacksOffer &&
-          (gameOver || showRescueOffer || showDefeatPacksOffer) && (
-          <div className="safe-video-dock fixed left-0 right-0 z-[70] flex justify-center px-4 pointer-events-none">
+        {videoInDock && (
+          <div className="safe-video-dock fixed left-0 right-0 z-[110] flex justify-center px-4 pointer-events-none">
             <div className="pointer-events-auto w-full max-w-sm">{movesVideoButton}</div>
           </div>
         )}
 
         {/* Defeat Overlay */}
-        {gameOver && !won && !showCloseDefeatOffer && !showFlashOffer && !showDefeatPacksOffer && !showBuyMovesOffer && !showLevel6Offer && !showRescueOffer && (
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-            <div className="gradient-card shadow-card rounded-2xl p-8 text-center max-w-sm mx-4">
+        {defeatOverlayVisible && (
+          <div className="fixed inset-0 safe-offer-modal bg-black/70 flex items-center justify-center z-50">
+            <div className="gradient-card shadow-card rounded-2xl p-8 text-center max-w-sm w-full mx-4">
               <h2 className="text-4xl font-bold mb-4 text-destructive">
                 {t('game.lose')}
               </h2>
+
+              {videoInOverlay && <div className="mb-2">{movesVideoButton}</div>}
 
               {/* Tip 2 — Banner educativo si perdió nivel score sin combos */}
               <ComboTipDefeatBanner

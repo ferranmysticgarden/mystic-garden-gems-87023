@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Zap, X, Clock } from 'lucide-react';
 
@@ -9,9 +9,11 @@ interface FlashOfferProps {
   trigger: 'loss' | 'streak_loss';
   onClose: () => void;
   onPurchaseSuccess?: () => void;
+  /** Botón de vídeo (+5 movimientos), solo presentación: se pinta arriba, antes de la oferta de pago. */
+  videoReward?: ReactNode;
 }
 
-export const FlashOffer = ({ trigger, onClose, onPurchaseSuccess }: FlashOfferProps) => {
+export const FlashOffer = ({ trigger, onClose, onPurchaseSuccess, videoReward }: FlashOfferProps) => {
   const [timeLeft, setTimeLeft] = useState(7200); // 2 hours in seconds
   
   const { createPayment, loading, getPrice } = usePayment();
@@ -81,6 +83,9 @@ export const FlashOffer = ({ trigger, onClose, onPurchaseSuccess }: FlashOfferPr
             <span className="text-red-400 font-bold text-lg">⚡ OFERTA FLASH ⚡</span>
             <Zap className="w-8 h-8 text-yellow-400 animate-pulse" />
           </div>
+
+          {/* 🎬 Alternativa gratuita, arriba y antes de la oferta de pago */}
+          {videoReward && <div className="mb-3">{videoReward}</div>}
           
           {/* Timer */}
           <div className="bg-black/50 rounded-xl p-3 mb-4 border border-red-500/50">

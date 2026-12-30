@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import { usePayment } from '@/hooks/usePayment';
@@ -22,6 +22,10 @@ interface UltimateRescueOfferProps {
   /** CAMBIO 6 — coste creciente en gemas */
   gemCost?: number;
   rescueCount?: number;
+  /** Botón de vídeo (+5 movimientos), solo presentación: se pinta arriba, antes de las opciones de pago. */
+  videoReward?: ReactNode;
+  /** true mientras el vídeo se carga o se reproduce: pausa la cuenta atrás y el cierre, igual que durante un pago. */
+  dismissLocked?: boolean;
 }
 
 export const UltimateRescueOffer = ({ 
@@ -35,6 +39,8 @@ export const UltimateRescueOffer = ({
   onBuyWithGems,
   gemCost = 150,
   rescueCount = 0,
+  videoReward,
+  dismissLocked = false,
 }: UltimateRescueOfferProps) => {
   const [secondsLeft, setSecondsLeft] = useState(15);
   const [isShaking, setIsShaking] = useState(true);
@@ -55,7 +61,7 @@ export const UltimateRescueOffer = ({
       // 🔒 BLOQUEO: no permitir cerrar el modal mientras hay un pago en curso.
       // Sin esto, el countdown de 15s o un toque accidental cierra el modal
       // antes de que llegue purchase_success y el reward (+5 movimientos) se pierde.
-      if (loading || isSpendingGems) {
+      if (loading || isSpendingGems || dismissLocked) {
         return;
       }
       trackEvent('offer_dismissed', {
@@ -71,7 +77,7 @@ export const UltimateRescueOffer = ({
       markOfferDismissed(OFFER_ID);
       onDismiss();
     },
-    [levelNumber, attempts, movesShort, onDismiss, loading, isSpendingGems]
+    [levelNumber, attempts, movesShort, onDismiss, loading, isSpendingGems, dismissLocked]
   );
 
   // Efecto de entrada: vibración + shake
@@ -87,7 +93,7 @@ export const UltimateRescueOffer = ({
   // contador llegaba a 0 mientras Google Play procesaba y auto-cerraba
   // el modal antes de aplicar los +5 movimientos.
   useEffect(() => {
-    if (loading || isSpendingGems) return;
+    if (loading || isSpendingGems || dismissLocked) return;
     if (secondsLeft <= 0) {
       handleDismiss('auto_close');
       return;
@@ -96,7 +102,7 @@ export const UltimateRescueOffer = ({
       setSecondsLeft(prev => prev - 1);
     }, 1000);
     return () => clearInterval(timer);
-  }, [secondsLeft, handleDismiss, loading, isSpendingGems]);
+  }, [secondsLeft, handleDismiss, loading, isSpendingGems, dismissLocked]);
 
   const handleBuy = async () => {
     if (navigator.vibrate) {
@@ -172,6 +178,9 @@ export const UltimateRescueOffer = ({
             <div className="text-sm font-semibold text-accent mb-3">
               ⚡ ¡SOLO POR ESTA PARTIDA! ⚡
             </div>
+
+            {/* 🎬 Alternativa gratuita, arriba y antes de cualquier opción de pago */}
+            {videoReward && <div className="mb-3">{videoReward}</div>}
 
             {/* Lo que pierde */}
             <div className="bg-black/30 rounded-xl p-3 mb-3 border border-border text-left">
