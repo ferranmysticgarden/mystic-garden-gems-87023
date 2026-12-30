@@ -150,7 +150,7 @@ export const CustomizeScreen = ({ onBack }: CustomizeScreenProps) => {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6 md:py-10 relative z-10">
+    <div className="safe-full-screen min-h-screen px-4 py-6 md:py-10 relative z-10">
       <div className="max-w-md mx-auto">
         <div className="flex items-center justify-between mb-6">
           <Button variant="ghost" size="icon" onClick={onBack} aria-label="Volver">

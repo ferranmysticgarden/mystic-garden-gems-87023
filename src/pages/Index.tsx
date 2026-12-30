@@ -1129,7 +1129,7 @@ const Index = () => {
         setScreen("customize");
       }}
     />
-    <div className="min-h-screen px-4 py-6 md:py-10 relative z-10">
+    <div className="safe-full-screen min-h-screen px-4 py-6 md:py-10 relative z-10">
       <div className="max-w-md mx-auto flex min-h-[calc(100vh-3rem)] flex-col justify-center">
         {/* User Info & Music Control */}
         <div className="flex justify-between items-center mb-4">
@@ -1259,7 +1259,7 @@ const Index = () => {
         <button
           type="button"
           onClick={handleAdminAccessTap}
-          className="fixed bottom-0 left-0 w-[72px] h-[72px] opacity-0 z-[60]"
+          className="safe-admin-corner fixed left-0 w-[72px] h-[72px] opacity-0 z-[60]"
           aria-hidden="true"
           tabIndex={-1}
         />
@@ -1267,7 +1267,7 @@ const Index = () => {
         <button
           type="button"
           onClick={handleAdminAccessTap}
-          className="fixed bottom-0 right-0 w-[72px] h-[72px] opacity-0 z-[60]"
+          className="safe-admin-corner fixed right-0 w-[72px] h-[72px] opacity-0 z-[60]"
           aria-hidden="true"
           tabIndex={-1}
         />

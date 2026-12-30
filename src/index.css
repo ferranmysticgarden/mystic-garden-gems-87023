@@ -292,6 +292,18 @@ All colors MUST be HSL.
     margin-bottom: auto;
   }
 
+  .safe-full-screen {
+    padding-bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 24px) !important;
+  }
+
+  .safe-admin-corner {
+    bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 8px);
+  }
+
+  .safe-session-banner {
+    bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  }
+
   .safe-video-dock {
     bottom: calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 20px);
   }

@@ -14,7 +14,7 @@ export const LevelSelect = ({ unlockedLevels, completedLevels = [], onSelectLeve
   const { t } = useLanguage();
 
   return (
-    <div className="min-h-screen p-4 relative z-10">
+    <div className="safe-full-screen min-h-screen p-4 relative z-10">
       <div className="max-w-4xl mx-auto">
         <Button onClick={onBack} variant="outline" className="mb-6">
           ← {t('menu.levels')}
