@@ -1198,6 +1198,8 @@ const Index = () => {
         {/* FEATURE 3 — Banner de evento temporal activo (encima del mapa) */}
         <EventBanner />
 
+        <PersonalizeHeroButton onClick={() => setScreen("customize")} />
+
         {/* Level Map - main content */}
         <div className="mt-2">
           <LevelMap
@@ -1210,7 +1212,6 @@ const Index = () => {
 
         {/* Secondary actions row */}
         <div className="mt-4 flex flex-col gap-2 pb-6">
-          <PersonalizeHeroButton onClick={() => setScreen("customize")} />
           <div className="grid grid-cols-2 gap-2">
             <Button
               onClick={() => setScreen("howtoplay")}
